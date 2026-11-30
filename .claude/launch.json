@@ -1,0 +1,30 @@
+{
+	"version": "0.0.1",
+	"configurations": [
+		{
+			"name": "host",
+			"runtimeExecutable": "bash",
+			"runtimeArgs": ["-c", "cd apps/host && ENV=dev vp run start"],
+			"port": 5000,
+			"url": "https://localhost:5000"
+		},
+		{
+			"name": "mfe-test1",
+			"runtimeExecutable": "bash",
+			"runtimeArgs": ["-c", "cd apps/mfe-test1 && vp run serve"],
+			"port": 5001
+		},
+		{
+			"name": "mfe-test2",
+			"runtimeExecutable": "bash",
+			"runtimeArgs": ["-c", "cd apps/mfe-test2 && vp run serve"],
+			"port": 5002
+		},
+		{
+			"name": "server-redis",
+			"runtimeExecutable": "bash",
+			"runtimeArgs": ["-c", "cd apps/host/src/pages/pageHome/components/desktop/apps/testRedis/server && vp node index.js"],
+			"port": 5003
+		}
+	]
+}
