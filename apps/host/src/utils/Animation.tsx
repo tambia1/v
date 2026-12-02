@@ -1,4 +1,4 @@
-// version: 1.0.2
+// version: 1.0.3
 
 export type Callback = {
 	position: number;
@@ -8,7 +8,6 @@ export type Callback = {
 export type CallbackResult = {
 	animation: Animation;
 	results: number[];
-	routes: number[][];
 	time: number;
 	timing: number[];
 	positionInPoints: number;
@@ -20,7 +19,7 @@ type Props = {
 	routes: number[][];
 	time: number;
 	timing: number[];
-	onCalculate: ((callbackResult: CallbackResult) => void) | null;
+	onCalculate: ((result: CallbackResult) => void) | null;
 	callbacks: Callback[];
 };
 
@@ -40,12 +39,13 @@ export class Animation {
 
 	private isRunning: boolean;
 
-	private onCalculate: ((callbackResult: CallbackResult) => void) | null;
+	private onCalculate: ((result: CallbackResult) => void) | null;
 
 	private callbacks: Callback[];
 	private callbacksCounters: number[];
 
 	public results: number[];
+	public tag: unknown;
 
 	constructor({
 		time = 1000,
@@ -71,7 +71,7 @@ export class Animation {
 		this.onCalculate = onCalculate;
 
 		this.callbacks = callbacks;
-		this.callbacksCounters = new Array(this.callbacks.length).fill(0);
+		this.callbacksCounters = this.callbacks.map(() => 0);
 
 		this.results = [];
 
@@ -140,8 +140,8 @@ export class Animation {
 		return arrayResults;
 	}
 
-	public setAnimation({ routes, time, timing, onCalculate, callbacks }: Props): void {
-		this.routes = routes;
+	public setAnimation({ routes: points, time, timing, onCalculate, callbacks }: Props): void {
+		this.routes = points;
 		this.timing = timing;
 		this.time = time !== 0 ? time : 0.0000000001;
 
@@ -161,11 +161,6 @@ export class Animation {
 		}
 
 		this.calculateResults();
-	}
-
-	public setRoutes(routes: Props["routes"]): void {
-		this.routes = routes;
-		this.reset();
 	}
 
 	public calculate(): void {
@@ -201,7 +196,6 @@ export class Animation {
 		const callbackResult: CallbackResult = {
 			animation: this,
 			results: this.results,
-			routes: this.routes,
 			time: this.time,
 			timing: this.timing,
 			positionInPoints: this.getPositionInPoints(),
@@ -226,6 +220,15 @@ export class Animation {
 		let t = this.position / this.time;
 		t = Animation.bezier1D(t, this.timing) / 100.0;
 		this.results = Animation.bezier2D(t, this.routes);
+	}
+
+	public setRoutes(routes: Props["routes"]): void {
+		this.routes = routes;
+		this.reset();
+	}
+
+	public setTiming(timing: Props["timing"]): void {
+		this.timing = timing;
 	}
 
 	public setPositionInPoints(position: number): void {
@@ -263,7 +266,7 @@ export class Animation {
 	}
 
 	public reset(): void {
-		this.isRunning = false;
+		this.isRunning = true;
 
 		this.position = 0;
 		this.actualPosition = 0;
@@ -281,7 +284,7 @@ export class Animation {
 	public static rotate3dX(x: number, y: number, z: number, a: number): { x: number; y: number; z: number } {
 		const ang = (a * Math.PI) / 180;
 
-		return { x: x, y: y * Math.cos(ang) - z * Math.sin(ang), z: y * Math.sin(ang) + z * Math.cos(a) };
+		return { x: x, y: y * Math.cos(ang) - z * Math.sin(ang), z: y * Math.sin(ang) + z * Math.cos(ang) };
 	}
 
 	public static rotate3dY(x: number, y: number, z: number, a: number): { x: number; y: number; z: number } {
@@ -311,9 +314,9 @@ export class Animation {
 	): IntersectionObserver | null {
 		const options = {};
 		const observer = new IntersectionObserver((entries, observer) => {
-			entries.forEach((entry) => {
+			for (const entry of entries) {
 				callback(entry.target as HTMLElement, entry.intersectionRatio > 0, observer);
-			});
+			}
 		}, options);
 
 		if (element) {
