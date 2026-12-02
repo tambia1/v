@@ -137,7 +137,7 @@ export const TestAnimation = () => {
 			onCalculate: (callbackResult: CallbackResult) => {
 				setResults((prevResults) => {
 					const newResults = [...prevResults];
-					newResults[4] = callbackResult;
+					newResults[5] = callbackResult;
 
 					return newResults;
 				});
@@ -229,7 +229,7 @@ export const TestAnimation = () => {
 					{results[4]?.results[0].toFixed(2).padStart(6, "0")} , {results[4]?.results[1].toFixed(2).padStart(6, "0")} , TIMING_EASE , repeat
 				</S.RectInfo4>
 				<S.RectInfo5>
-					{results[5]?.results[0].toFixed(2).padStart(6, "0")} , {results[4]?.results[1].toFixed(2).padStart(6, "0")} , TIMING_EASE , repeat
+					{results[5]?.results[0].toFixed(2).padStart(6, "0")} , {results[5]?.results[1].toFixed(2).padStart(6, "0")} , TIMING_EASE , repeat
 				</S.RectInfo5>
 
 				<S.Rect0 style={{ left: results[0]?.results[0], top: results[0]?.results[1] }} />
@@ -237,7 +237,7 @@ export const TestAnimation = () => {
 				<S.Rect2 style={{ left: results[2]?.results[0], top: results[2]?.results[1] }} />
 				<S.Rect3 style={{ left: results[3]?.results[0], top: results[3]?.results[1] }} />
 				<S.Rect4 style={{ left: results[4]?.results[0], top: results[4]?.results[1] }} />
-				<S.Rect5 style={{ left: results[4]?.results[0], top: results[4]?.results[1] }} />
+				<S.Rect5 style={{ left: results[5]?.results[0], top: results[5]?.results[1] }} />
 			</S.Rect>
 		</S.TestAnimation>
 	);

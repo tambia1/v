@@ -94,7 +94,7 @@ export const RectInfo4 = styled.div`
 export const RectInfo5 = styled.div`
 	${RectInfoCommon};
 	top: 110px;
-	color: purple;
+	color: cyan;
 `;
 
 const RectCommon = css`
