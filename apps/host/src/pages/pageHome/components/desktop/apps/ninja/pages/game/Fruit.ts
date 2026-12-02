@@ -46,7 +46,6 @@ export class Fruit {
 				[y1, y2, y1],
 			],
 			timing: Animation.TIMING_LINEAR,
-			onCalculate: null,
 			callbacks: [
 				{
 					position: time,

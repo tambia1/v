@@ -17,15 +17,18 @@ export const TestAnimation = () => {
 			],
 			time: 10000,
 			timing: Animation.TIMING_LINEAR,
-			onCalculate: (callbackResult: CallbackResult) => {
-				setResults((prevResults) => {
-					const newResults = [...prevResults];
-					newResults[0] = callbackResult;
+			callbacks: [
+				{
+					callback: (callbackResult: CallbackResult) => {
+						setResults((prevResults) => {
+							const newResults = [...prevResults];
+							newResults[0] = callbackResult;
 
-					return newResults;
-				});
-			},
-			callbacks: [],
+							return newResults;
+						});
+					},
+				},
+			],
 		});
 
 		const animation1 = new Animation({
@@ -35,15 +38,18 @@ export const TestAnimation = () => {
 			],
 			time: 10000,
 			timing: Animation.TIMING_EASE,
-			onCalculate: (callbackResult: CallbackResult) => {
-				setResults((prevResults) => {
-					const newResults = [...prevResults];
-					newResults[1] = callbackResult;
+			callbacks: [
+				{
+					callback: (callbackResult: CallbackResult) => {
+						setResults((prevResults) => {
+							const newResults = [...prevResults];
+							newResults[1] = callbackResult;
 
-					return newResults;
-				});
-			},
-			callbacks: [],
+							return newResults;
+						});
+					},
+				},
+			],
 		});
 
 		const animation2 = new Animation({
@@ -53,15 +59,18 @@ export const TestAnimation = () => {
 			],
 			time: 10000,
 			timing: Animation.TIMING_EASE_IN,
-			onCalculate: (callbackResult: CallbackResult) => {
-				setResults((prevResults) => {
-					const newResults = [...prevResults];
-					newResults[2] = callbackResult;
+			callbacks: [
+				{
+					callback: (callbackResult: CallbackResult) => {
+						setResults((prevResults) => {
+							const newResults = [...prevResults];
+							newResults[2] = callbackResult;
 
-					return newResults;
-				});
-			},
-			callbacks: [],
+							return newResults;
+						});
+					},
+				},
+			],
 		});
 
 		const animation3 = new Animation({
@@ -71,15 +80,18 @@ export const TestAnimation = () => {
 			],
 			time: 10000,
 			timing: Animation.TIMING_EASE_OUT,
-			onCalculate: (callbackResult: CallbackResult) => {
-				setResults((prevResults) => {
-					const newResults = [...prevResults];
-					newResults[3] = callbackResult;
+			callbacks: [
+				{
+					callback: (callbackResult: CallbackResult) => {
+						setResults((prevResults) => {
+							const newResults = [...prevResults];
+							newResults[3] = callbackResult;
 
-					return newResults;
-				});
-			},
-			callbacks: [],
+							return newResults;
+						});
+					},
+				},
+			],
 		});
 
 		const animation4 = new Animation({
@@ -89,15 +101,17 @@ export const TestAnimation = () => {
 			],
 			time: 10000 / 3,
 			timing: Animation.TIMING_EASE,
-			onCalculate: (callbackResult: CallbackResult) => {
-				setResults((prevResults) => {
-					const newResults = [...prevResults];
-					newResults[4] = callbackResult;
-
-					return newResults;
-				});
-			},
 			callbacks: [
+				{
+					callback: (callbackResult: CallbackResult) => {
+						setResults((prevResults) => {
+							const newResults = [...prevResults];
+							newResults[4] = callbackResult;
+
+							return newResults;
+						});
+					},
+				},
 				{
 					position: 10000 / 3,
 					callback: (callbackResult: CallbackResult) => {
@@ -134,15 +148,17 @@ export const TestAnimation = () => {
 			],
 			time: 10000 / 4,
 			timing: Animation.TIMING_EASE_IN,
-			onCalculate: (callbackResult: CallbackResult) => {
-				setResults((prevResults) => {
-					const newResults = [...prevResults];
-					newResults[5] = callbackResult;
-
-					return newResults;
-				});
-			},
 			callbacks: [
+				{
+					callback: (callbackResult: CallbackResult) => {
+						setResults((prevResults) => {
+							const newResults = [...prevResults];
+							newResults[5] = callbackResult;
+
+							return newResults;
+						});
+					},
+				},
 				{
 					position: 1,
 					callback: (callbackResult: CallbackResult) => {

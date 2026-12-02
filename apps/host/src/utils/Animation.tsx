@@ -1,8 +1,8 @@
 // version: 1.0.4
 
 export type Callback = {
-	position: number;
-	callback: (result: CallbackResult) => void;
+	position?: number;
+	callback: (callbackResult: CallbackResult) => void;
 };
 
 export type CallbackResult = {
@@ -19,7 +19,6 @@ type Props = {
 	routes: number[][];
 	time: number;
 	timing: number[];
-	onCalculate: ((result: CallbackResult) => void) | null;
 	callbacks: Callback[];
 };
 
@@ -39,8 +38,6 @@ export class Animation {
 
 	private isRunning: boolean;
 
-	private onCalculate: ((result: CallbackResult) => void) | null;
-
 	private callbacks: Callback[];
 	private callbacksCounters: number[];
 
@@ -54,7 +51,6 @@ export class Animation {
 			[0, 100],
 		],
 		timing = Animation.TIMING_LINEAR,
-		onCalculate = null,
 		callbacks = [],
 	}: Partial<Props> = {}) {
 		// init values
@@ -68,8 +64,6 @@ export class Animation {
 
 		this.isRunning = false;
 
-		this.onCalculate = onCalculate;
-
 		this.callbacks = callbacks;
 		this.callbacksCounters = this.callbacks.map(() => 0);
 
@@ -80,7 +74,6 @@ export class Animation {
 			time,
 			routes,
 			timing,
-			onCalculate,
 			callbacks,
 		});
 	}
@@ -140,7 +133,7 @@ export class Animation {
 		return arrayResults;
 	}
 
-	public setAnimation({ routes: points, time, timing, onCalculate, callbacks }: Props): void {
+	public setAnimation({ routes: points, time, timing, callbacks }: Props): void {
 		this.routes = points;
 		this.timing = timing;
 		this.time = time !== 0 ? time : 0.0000000001;
@@ -150,8 +143,6 @@ export class Animation {
 		this.actualTime = 0;
 
 		this.isRunning = false;
-
-		this.onCalculate = onCalculate;
 
 		this.callbacks = callbacks || [];
 		this.callbacksCounters = [];
@@ -203,14 +194,20 @@ export class Animation {
 			isRunning: this.isRunning,
 		};
 
-		// Run main callback
-		this.onCalculate?.(callbackResult);
+		// Run callbacks without position
+		for (const { position, callback } of this.callbacks) {
+			if (position === undefined) {
+				callback(callbackResult);
+			}
+		}
 
 		// Run any other callback exist
 		for (let i = 0; i < this.callbacks.length; i++) {
-			if (this.position >= this.callbacks[i].position && this.callbacksCounters[i] === 0) {
+			const { position, callback } = this.callbacks[i];
+
+			if (position !== undefined && this.position >= position && this.callbacksCounters[i] === 0) {
 				this.callbacksCounters[i] = 1;
-				this.callbacks[i].callback(callbackResult);
+				callback(callbackResult);
 			}
 		}
 	}

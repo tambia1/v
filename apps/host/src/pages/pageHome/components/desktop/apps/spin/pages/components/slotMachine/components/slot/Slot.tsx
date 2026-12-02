@@ -41,10 +41,12 @@ export const Slot = ({ items, startItem, stopItem, slotState, setSlotState }: Pr
 				[0, 5, 0],
 			],
 			timing: [0, -10, 50, 110, 100],
-			onCalculate: (result: CallbackResult) => {
-				setResult(() => [result.results[0], result.results[1]]);
-			},
 			callbacks: [
+				{
+					callback: (result: CallbackResult) => {
+						setResult(() => [result.results[0], result.results[1]]);
+					},
+				},
 				{
 					position: ITEM_SPIN_TIME * (newSlotItems.length + stopItem - startItem),
 					callback: (_result: CallbackResult) => {
