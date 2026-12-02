@@ -1,4 +1,5 @@
-import { Animation } from "./core/Animation";
+import { Animation } from "@src/utils/Animation";
+
 import { UtilsImage } from "./core/UtilsImage";
 import imageCastle1 from "./images/castles/castle1.webp";
 import imageCastle2 from "./images/castles/castle2.webp";
@@ -79,6 +80,7 @@ export class Castle {
 		this.life = types[this.type].lifeMax;
 		this.lifeMax = types[this.type].lifeMax;
 		this.animationWeaponRangeAlpha.reset();
+		this.animationWeaponRangeAlpha.pause();
 		this.weaponSpeed = types[this.type].weaponSpeed;
 		this.weaponDamage = types[this.type].weaponDamage;
 		this.weaponRange = types[this.type].weaponRange;
@@ -217,7 +219,6 @@ export class Castle {
 			time,
 			routes: [[alpha1, alpha2]],
 			timing: Animation.TIMING_EASE_OUT,
-			onCalculate: null,
 			callbacks: [],
 		});
 

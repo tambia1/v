@@ -1,4 +1,5 @@
-import { Animation } from "./core/Animation";
+import { Animation } from "@src/utils/Animation";
+
 import { UtilsImage } from "./core/UtilsImage";
 import imageAmazon from "./images/units/amazon.png";
 import imageGiant from "./images/units/giant.png";
@@ -680,7 +681,6 @@ export class Unit {
 			time: time,
 			routes: [[alpha1, alpha2]],
 			timing: Animation.TIMING_EASE_OUT,
-			onCalculate: null,
 			callbacks: [],
 		});
 		this.animationAlpha.resume();
@@ -697,7 +697,6 @@ export class Unit {
 			time: time,
 			routes: [[scale1, scale2]],
 			timing: Animation.TIMING_EASE_OUT,
-			onCalculate: null,
 			callbacks: [],
 		});
 

@@ -1,4 +1,5 @@
-import { Animation } from "./core/Animation";
+import { Animation } from "@src/utils/Animation";
+
 import { UtilsImage } from "./core/UtilsImage";
 import imageExplosion1 from "./images/explosions/explosion_1_38_128.webp";
 import imageExplosion2 from "./images/explosions/explosion_2_38_128.webp";
@@ -62,10 +63,9 @@ export class Explosion {
 			time: this.time,
 			routes: [[0, this.frames]],
 			timing: Animation.TIMING_LINEAR,
-			onCalculate: null,
-			callbacks: [{ position: this.time, callback: this.onExplosionFinish }],
+			callbacks: [{ positionInPercent: 1, callback: this.onExplosionFinish }],
 		});
-		this.animation.setPositionInPercent(100);
+		this.animation.setPositionInPercent(1);
 		this.animation.pause();
 
 		this.sprite = Math.floor(this.animation.results[0]);
@@ -107,7 +107,7 @@ export class Explosion {
 	public stopExplosion() {
 		this.isExploding = false;
 
-		this.animation.setPositionInPercent(100);
+		this.animation.setPositionInPercent(1);
 		this.animation.pause();
 	}
 

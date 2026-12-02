@@ -1,9 +1,17 @@
 // version: 1.0.4
 
 export type Callback = {
-	positionInPercent?: number;
 	callback: (callbackResult: CallbackResult) => void;
-};
+} & (
+	| {
+			positionInPercent?: number;
+			positionInPoints?: never;
+	  }
+	| {
+			positionInPercent?: never;
+			positionInPoints?: number;
+	  }
+);
 
 export type CallbackResult = {
 	animation: Animation;
@@ -195,17 +203,19 @@ export class Animation {
 		};
 
 		// Run callbacks without position
-		for (const { positionInPercent, callback } of this.callbacks) {
-			if (positionInPercent === undefined) {
+		for (const { positionInPercent, positionInPoints, callback } of this.callbacks) {
+			if (positionInPercent === undefined && positionInPoints === undefined) {
 				callback(callbackResult);
 			}
 		}
 
 		// Run any other callback exist
 		for (let i = 0; i < this.callbacks.length; i++) {
-			const { positionInPercent, callback } = this.callbacks[i];
+			const { positionInPercent, positionInPoints, callback } = this.callbacks[i];
+			const isPercentReached = positionInPercent !== undefined && this.getPositionInPercent() >= positionInPercent;
+			const isPointsReached = positionInPoints !== undefined && this.getPositionInPoints() >= positionInPoints;
 
-			if (positionInPercent !== undefined && this.getPositionInPercent() >= positionInPercent && this.callbacksCounters[i] === 0) {
+			if ((isPercentReached || isPointsReached) && this.callbacksCounters[i] === 0) {
 				this.callbacksCounters[i] = 1;
 				callback(callbackResult);
 			}

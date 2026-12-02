@@ -1,5 +1,6 @@
+import { Animation } from "@src/utils/Animation";
+
 import { COLORS } from "../Constants";
-import { Animation } from "../utils/Animation";
 import { Clonable } from "./Clonable";
 import { Drawable } from "./Drawable";
 import { Hoverable } from "./Hoverable";
@@ -60,7 +61,6 @@ export abstract class Entity implements Product, Drawable, Updatable, Selectable
 				[1.3, 1],
 			],
 			timing: Animation.TIMING_EASE,
-			onCalculate: null,
 			callbacks: [],
 		});
 

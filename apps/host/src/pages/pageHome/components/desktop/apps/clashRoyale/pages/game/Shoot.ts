@@ -1,4 +1,5 @@
-import { Animation } from "./core/Animation";
+import { Animation } from "@src/utils/Animation";
+
 import { UtilsImage } from "./core/UtilsImage";
 import imageShoot1 from "./images/shoot/shoot_1_38_128.webp";
 import imageShoot2 from "./images/shoot/shoot_2_7_128.webp";
@@ -129,10 +130,9 @@ export class Shoot {
 			time: this.fireTime,
 			routes: [[this.fireFrameStart, this.fireFrameEnd]],
 			timing: Animation.TIMING_LINEAR,
-			onCalculate: null,
 			callbacks: [
 				{
-					position: this.fireTime,
+					positionInPercent: 1,
 					callback: () => {
 						this.handleOnFireEnd();
 					},
@@ -144,10 +144,9 @@ export class Shoot {
 			time: this.flyTime,
 			routes: [[this.flyFramesStart, this.flyFramesEnd]],
 			timing: Animation.TIMING_LINEAR,
-			onCalculate: null,
 			callbacks: [
 				{
-					position: this.flyTime,
+					positionInPercent: 1,
 					callback: (result) => {
 						result.animation.resume();
 						this.handleOnFlyEnd();
@@ -160,10 +159,9 @@ export class Shoot {
 			time: this.explodeTime,
 			routes: [[this.explodeFramesStart, this.explodeFramesEnd]],
 			timing: Animation.TIMING_LINEAR,
-			onCalculate: null,
 			callbacks: [
 				{
-					position: this.explodeTime,
+					positionInPercent: 1,
 					callback: () => {
 						this.handleOnExplodeEnd();
 					},
@@ -182,10 +180,9 @@ export class Shoot {
 				[0, 0],
 			],
 			timing: Animation.TIMING_LINEAR,
-			onCalculate: null,
 			callbacks: [
 				{
-					position: this.moveTime,
+					positionInPercent: 1,
 					callback: () => {
 						this.handleOnMoveEnd();
 					},
@@ -258,11 +255,10 @@ export class Shoot {
 				[y1, y2],
 			],
 			timing: Animation.TIMING_LINEAR,
-			onCalculate: null,
-			callbacks: [{ position: this.moveTime, callback: this.handleOnMoveEnd }],
+			callbacks: [{ positionInPercent: 1, callback: () => this.handleOnMoveEnd() }],
 		});
 
-		this.animationMove.reset();
+		this.animationMove.pause();
 
 		setTimeout(() => {
 			this.animationMove.resume();
@@ -276,6 +272,11 @@ export class Shoot {
 		this.animationExplosionFly.reset();
 		this.animationExplosionExplode.reset();
 		this.animationMove.reset();
+
+		this.animationExplosionFire.pause();
+		this.animationExplosionFly.pause();
+		this.animationExplosionExplode.pause();
+		this.animationMove.pause();
 	}
 
 	public handleOnFireEnd() {
