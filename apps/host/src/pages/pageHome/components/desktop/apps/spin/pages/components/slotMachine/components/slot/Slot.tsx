@@ -48,7 +48,7 @@ export const Slot = ({ items, startItem, stopItem, slotState, setSlotState }: Pr
 					},
 				},
 				{
-					position: ITEM_SPIN_TIME * (newSlotItems.length + stopItem - startItem),
+					positionInPercent: 100,
 					callback: (_result: CallbackResult) => {
 						animation.pause();
 						animationLooper.stopLoop();

@@ -1,7 +1,7 @@
 // version: 1.0.4
 
 export type Callback = {
-	position?: number;
+	positionInPercent?: number;
 	callback: (callbackResult: CallbackResult) => void;
 };
 
@@ -195,17 +195,17 @@ export class Animation {
 		};
 
 		// Run callbacks without position
-		for (const { position, callback } of this.callbacks) {
-			if (position === undefined) {
+		for (const { positionInPercent, callback } of this.callbacks) {
+			if (positionInPercent === undefined) {
 				callback(callbackResult);
 			}
 		}
 
 		// Run any other callback exist
 		for (let i = 0; i < this.callbacks.length; i++) {
-			const { position, callback } = this.callbacks[i];
+			const { positionInPercent, callback } = this.callbacks[i];
 
-			if (position !== undefined && this.position >= position && this.callbacksCounters[i] === 0) {
+			if (positionInPercent !== undefined && (this.position / this.time) * 100 >= positionInPercent && this.callbacksCounters[i] === 0) {
 				this.callbacksCounters[i] = 1;
 				callback(callbackResult);
 			}
@@ -222,6 +222,10 @@ export class Animation {
 	public setRoutes(routes: Props["routes"]): void {
 		this.routes = routes;
 		this.reset();
+	}
+
+	public setTime(time: Props["time"]): void {
+		this.time = time !== 0 ? time : 0.0000000001;
 	}
 
 	public setTiming(timing: Props["timing"]): void {

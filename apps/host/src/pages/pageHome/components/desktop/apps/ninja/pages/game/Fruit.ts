@@ -48,7 +48,7 @@ export class Fruit {
 			timing: Animation.TIMING_LINEAR,
 			callbacks: [
 				{
-					position: time,
+					positionInPercent: 100,
 					callback: () => {
 						this.callback();
 					},

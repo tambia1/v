@@ -113,7 +113,7 @@ export const TestAnimation = () => {
 					},
 				},
 				{
-					position: 10000 / 3,
+					positionInPercent: 100,
 					callback: (callbackResult: CallbackResult) => {
 						const tag = callbackResult.animation.tag as number;
 
@@ -160,7 +160,7 @@ export const TestAnimation = () => {
 					},
 				},
 				{
-					position: 1,
+					positionInPercent: 1,
 					callback: (callbackResult: CallbackResult) => {
 						if (callbackResult.animation.tag === 0) {
 							console.log("animation5 - start");
@@ -169,7 +169,7 @@ export const TestAnimation = () => {
 					},
 				},
 				{
-					position: 10000 / 4,
+					positionInPercent: 100,
 					callback: (callbackResult: CallbackResult) => {
 						const tag = callbackResult.animation.tag as number;
 
@@ -207,7 +207,7 @@ export const TestAnimation = () => {
 					},
 				},
 				{
-					position: 10000 / 4,
+					positionInPercent: 100,
 					callback: (callbackResult: CallbackResult) => {
 						console.log("animation5 - end");
 						callbackResult.animation.setTiming(Animation.TIMING_EASE_IN);
