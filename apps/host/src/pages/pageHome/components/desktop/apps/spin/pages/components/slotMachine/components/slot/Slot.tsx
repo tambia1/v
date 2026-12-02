@@ -40,7 +40,7 @@ export const Slot = ({ items, startItem, stopItem, slotState, setSlotState }: Pr
 				[startItem, newSlotItems.length - items.length + stopItem],
 				[0, 5, 0],
 			],
-			timing: [0, -10, 50, 110, 100],
+			timing: [0, -0.1, 0.5, 1.1, 1],
 			callbacks: [
 				{
 					callback: (result: CallbackResult) => {
@@ -48,7 +48,7 @@ export const Slot = ({ items, startItem, stopItem, slotState, setSlotState }: Pr
 					},
 				},
 				{
-					positionInPercent: 100,
+					positionInPercent: 1,
 					callback: (_result: CallbackResult) => {
 						animation.pause();
 						animationLooper.stopLoop();

@@ -23,10 +23,10 @@ type Props = {
 };
 
 export class Animation {
-	public static readonly TIMING_LINEAR = [0, 100];
-	public static readonly TIMING_EASE_IN = [0, 10, 100];
-	public static readonly TIMING_EASE_OUT = [0, 90, 100];
-	public static readonly TIMING_EASE = [0, 10, 50, 90, 100];
+	public static readonly TIMING_LINEAR = [0, 1];
+	public static readonly TIMING_EASE_IN = [0, 0.1, 1];
+	public static readonly TIMING_EASE_OUT = [0, 0.9, 1];
+	public static readonly TIMING_EASE = [0, 0.1, 0.5, 0.9, 1];
 
 	private routes: number[][];
 	private time: number;
@@ -205,7 +205,7 @@ export class Animation {
 		for (let i = 0; i < this.callbacks.length; i++) {
 			const { positionInPercent, callback } = this.callbacks[i];
 
-			if (positionInPercent !== undefined && (this.position / this.time) * 100 >= positionInPercent && this.callbacksCounters[i] === 0) {
+			if (positionInPercent !== undefined && this.getPositionInPercent() >= positionInPercent && this.callbacksCounters[i] === 0) {
 				this.callbacksCounters[i] = 1;
 				callback(callbackResult);
 			}
@@ -215,7 +215,7 @@ export class Animation {
 	private calculateResults(): void {
 		// Manipulate position according to the time array
 		let t = this.position / this.time;
-		t = Animation.bezier1D(t, this.timing) / 100.0;
+		t = Animation.bezier1D(t, this.timing);
 		this.results = Animation.bezier2D(t, this.routes);
 	}
 
@@ -242,15 +242,15 @@ export class Animation {
 	}
 
 	public setPositionInPercent(positionPercent: number): void {
-		this.setPositionInPoints((positionPercent * this.time) / 100);
+		this.setPositionInPoints(positionPercent * this.time);
 	}
 
 	public getPositionInPercent(): number {
-		return ~~((this.position / this.time) * 100);
+		return this.position / this.time;
 	}
 
 	public getActualPositionInPercent(): number {
-		return (this.actualPosition / this.time) * 100;
+		return this.actualPosition / this.time;
 	}
 
 	public resume(): void {
