@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import ember from "../../assets/ember.json";
-import { FIGHTERS } from "../Fighters.data";
-import type { AttackName, Fighter } from "../Game.types";
-import { ATTACKS, createFighter } from "../Game.utils";
-import { getFrame } from "./Sheet.utils";
+import sheet from "../assets/fighters/fighter.json";
+import { FIGHTERS } from "./Fighters.data";
+import type { AttackName, Fighter } from "./Game.types";
+import { ATTACKS, createFighter } from "./Game.utils";
+import { getFrame } from "./Sprites.utils";
 
 const createAction = (action: Fighter["action"], changes: Partial<Fighter> = {}) => ({ ...createFighter(FIGHTERS[0], 100, 1), action, ...changes });
 
-describe("Sheet", () => {
+describe("Sprites", () => {
 	describe("getFrame", () => {
 		it("should show the strike only while the attack can hit", () => {
 			for (const name of Object.keys(ATTACKS) as AttackName[]) {
@@ -33,7 +33,7 @@ describe("Sheet", () => {
 					const { animation, index } = getFrame(fighter, ATTACKS[attack ?? "rightPunch"]);
 
 					expect(index).toBeGreaterThanOrEqual(0);
-					expect(index).toBeLessThan(ember.animations[animation].count);
+					expect(index).toBeLessThan(sheet.animations[animation].count);
 				}
 			}
 		});

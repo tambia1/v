@@ -1,5 +1,4 @@
 import type { Attack, AttackButton, AttackName, CpuDecision, Direction, Fighter, FighterData } from "./Game.types";
-import { POSES } from "./Poses";
 
 export const MAX_HEALTH = 100;
 
@@ -187,7 +186,6 @@ export const createFighter = (data: FighterData, x: number, facing: 1 | -1): Fig
 	direction: { x: 0, y: 0 },
 	button: null,
 	buttonTime: 0,
-	pose: { ...POSES.stand },
 });
 
 export const isOnGround = (fighter: Fighter) => fighter.y === 0 && fighter.vy <= 0;

@@ -1,17 +1,7 @@
-export type HairStyle = "short" | "spiky" | "ponytail" | "long" | "mohawk" | "cap" | "hood" | "bald";
-
 export type FighterData = {
 	id: string;
 	name: string;
-	skin: string;
-	hair: string;
-	hairStyle: HairStyle;
-	hasBeard: boolean;
-	outfit: string;
-	trim: string;
-	hasSheet?: boolean;
-	isAlt?: boolean;
-	build: number;
+	image: string;
 	speed: number;
 	power: number;
 };
@@ -51,18 +41,6 @@ export type Attack = {
 
 export type FighterAction = "stand" | "walk" | "crouch" | "jump" | "attack" | "hit" | "block" | "down" | "win";
 
-export type Pose = {
-	torso: number;
-	armFrontUpper: number;
-	armFrontLower: number;
-	armBackUpper: number;
-	armBackLower: number;
-	legFrontUpper: number;
-	legFrontLower: number;
-	legBackUpper: number;
-	legBackLower: number;
-};
-
 export type Fighter = {
 	data: FighterData;
 	x: number;
@@ -81,7 +59,6 @@ export type Fighter = {
 	direction: Direction;
 	button: AttackButton | null;
 	buttonTime: number;
-	pose: Pose;
 };
 
 export type Spark = { x: number; y: number; time: number; isBlocked: boolean };

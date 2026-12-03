@@ -1,6 +1,6 @@
-import ember from "../../assets/ember.json";
-import type { Attack, Fighter } from "../Game.types";
-import type { AnimationName, Frame } from "./Sheet.types";
+import sheet from "../assets/fighters/fighter.json";
+import type { Attack, Fighter } from "./Game.types";
+import type { AnimationName, Frame } from "./Sprites.types";
 
 const IDLE_TIME = 130;
 const WALK_TIME = 70;
@@ -27,7 +27,7 @@ const getAttackIndex = (time: number, { startup, active, recovery }: Attack) => 
 };
 
 export const getFrame = (fighter: Fighter, attack: Attack): Frame => {
-	const { animations } = ember;
+	const { animations } = sheet;
 	const { action, actionTime } = fighter;
 	const loop = (animation: AnimationName, time: number) => ({ animation, index: Math.floor(actionTime / time) % animations[animation].count });
 	const once = (animation: AnimationName, time: number) => ({ animation, index: Math.min(Math.floor(actionTime / time), animations[animation].count - 1) });

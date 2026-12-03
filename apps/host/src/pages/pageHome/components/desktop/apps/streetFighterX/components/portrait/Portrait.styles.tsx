@@ -1,9 +1,12 @@
 import styled from "@emotion/styled";
 
-export const Portrait = styled.canvas`
-	display: block;
+import portraits from "../../assets/fighters/portraits.png";
+
+export const Portrait = styled.div<{ $index: number; $count: number }>`
 	width: 100%;
-	height: 100%;
-	object-fit: contain;
-	object-position: bottom;
+	max-height: 100%;
+	aspect-ratio: 1;
+	background-image: url(${portraits});
+	background-size: ${(props) => props.$count * 100}% 100%;
+	background-position: ${(props) => (props.$index / (props.$count - 1)) * 100}% 0;
 `;

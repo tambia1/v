@@ -1,7 +1,5 @@
-import { useEffect, useRef } from "react";
-
+import { FIGHTERS } from "../../game/Fighters.data";
 import type { FighterData } from "../../game/Game.types";
-import { Sprites } from "../../game/Sprites";
 import * as S from "./Portrait.styles";
 
 type Props = {
@@ -9,18 +7,6 @@ type Props = {
 	fighter: FighterData;
 };
 
-const SIZE = 160;
-
 export const Portrait = ({ className, fighter }: Props) => {
-	const refCanvas = useRef<HTMLCanvasElement>(null);
-
-	useEffect(() => {
-		const ctx = refCanvas.current?.getContext("2d");
-
-		if (ctx) {
-			Sprites.drawPortrait(ctx, fighter, SIZE);
-		}
-	}, [fighter]);
-
-	return <S.Portrait ref={refCanvas} className={className} width={SIZE} height={SIZE} />;
+	return <S.Portrait className={className} $index={FIGHTERS.indexOf(fighter)} $count={FIGHTERS.length} />;
 };

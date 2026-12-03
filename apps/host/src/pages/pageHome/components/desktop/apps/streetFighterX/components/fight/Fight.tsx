@@ -28,8 +28,7 @@ export const Fight = ({ player, opponent, isRotated, onExit }: Props) => {
 			return;
 		}
 
-		const rival = player === opponent ? { ...opponent, outfit: opponent.trim, trim: opponent.outfit, isAlt: true } : opponent;
-		const game = new Game({ board: refBoard.current, fighters: [player, rival], onChange: setInfo });
+		const game = new Game({ board: refBoard.current, fighters: [player, opponent], onChange: setInfo });
 		refGame.current = game;
 		game.start();
 

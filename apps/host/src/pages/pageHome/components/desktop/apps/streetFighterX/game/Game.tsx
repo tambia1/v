@@ -1,4 +1,5 @@
 import { GameEngine } from "@src/utils/GameEngine";
+import { UtilsImage } from "@src/utils/Image";
 import { getRandomNumber } from "@src/utils/Random";
 
 import type { AttackButton, Direction, Fighter, FighterData, GameInfo, GameStatus, Spark } from "./Game.types";
@@ -15,7 +16,6 @@ import {
 	isHitting,
 	isOnGround,
 } from "./Game.utils";
-import { blendPose, getTargetPose } from "./Poses";
 import { SPARK_TIME, Sprites } from "./Sprites";
 
 type Props = {
@@ -62,6 +62,7 @@ const KEYS_ATTACK: Record<string, AttackButton> = { KeyU: "leftPunch", KeyI: "ri
 export class Game {
 	private board: HTMLDivElement;
 	private data: [FighterData, FighterData];
+	private images: [HTMLImageElement, HTMLImageElement];
 	private onChange: (info: GameInfo) => void;
 
 	private engine: GameEngine;
@@ -85,6 +86,7 @@ export class Game {
 	constructor({ board, fighters, onChange }: Props) {
 		this.board = board;
 		this.data = fighters;
+		this.images = [UtilsImage.getImage(fighters[0].image), UtilsImage.getImage(fighters[1].image)];
 		this.onChange = onChange;
 		this.player = createFighter(fighters[0], 0, 1);
 		this.opponent = createFighter(fighters[1], 0, -1);
@@ -280,7 +282,9 @@ export class Game {
 			return;
 		}
 
-		if (this.status === "over" || this.statusTime < STATUS_TIME[this.status]) {
+		const isLoading = this.images.some((image) => !image.complete);
+
+		if (this.status === "over" || isLoading || this.statusTime < STATUS_TIME[this.status]) {
 			return;
 		}
 
@@ -366,11 +370,6 @@ export class Game {
 		}
 
 		fighter.x = clamp(fighter.x + fighter.vx * seconds, WALL, this.width - WALL);
-
-		const attack = ATTACKS[fighter.attack ?? "rightPunch"];
-		const speed = fighter.action === "attack" ? 38 : 16;
-
-		fighter.pose = blendPose(fighter.pose, getTargetPose(fighter, attack.startup, attack.active), 1 - Math.exp(-speed * seconds));
 	}
 
 	private isAdvancing({ action, actionTime, attack, hasHit }: Fighter) {
@@ -539,7 +538,7 @@ export class Game {
 		ctx.clearRect(0, 0, this.width, HEIGHT);
 
 		fighters.forEach((fighter) => Sprites.drawShadow(ctx, fighter, GROUND));
-		fighters.forEach((fighter) => Sprites.drawFighter(ctx, fighter, GROUND));
+		fighters.forEach((fighter) => Sprites.drawFighter(ctx, fighter, this.images[fighter === this.player ? 0 : 1], GROUND));
 		this.sparks.forEach((spark) => Sprites.drawSpark(ctx, spark));
 	}
 }

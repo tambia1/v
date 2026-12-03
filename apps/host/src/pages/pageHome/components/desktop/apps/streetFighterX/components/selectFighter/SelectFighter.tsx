@@ -24,8 +24,8 @@ export const SelectFighter = ({ player, opponent, onSelectPlayer, onSelectOppone
 	};
 
 	const sides = [
-		{ id: "player", title: lang.streetFighterX.player, selected: player, onSelect: onSelectPlayer },
-		{ id: "opponent", title: lang.streetFighterX.opponent, selected: opponent, onSelect: onSelectOpponent },
+		{ id: "player", title: lang.streetFighterX.player, selected: player, rival: opponent, onSelect: onSelectPlayer },
+		{ id: "opponent", title: lang.streetFighterX.opponent, selected: opponent, rival: player, onSelect: onSelectOpponent },
 	] as const;
 
 	return (
@@ -35,7 +35,7 @@ export const SelectFighter = ({ player, opponent, onSelectPlayer, onSelectOppone
 			</S.Title>
 
 			<S.Sides>
-				{sides.map(({ id, title, selected, onSelect }) => (
+				{sides.map(({ id, title, selected, rival, onSelect }) => (
 					<S.Side key={id}>
 						<S.SideTitle>
 							<T>{title}</T>
@@ -48,6 +48,7 @@ export const SelectFighter = ({ player, opponent, onSelectPlayer, onSelectOppone
 									type="button"
 									aria-label={fighter.name}
 									aria-pressed={fighter === selected}
+									disabled={fighter === rival}
 									$side={id}
 									$isSelected={fighter === selected}
 									onClick={() => onSelect(fighter)}

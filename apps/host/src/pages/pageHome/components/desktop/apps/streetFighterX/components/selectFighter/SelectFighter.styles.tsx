@@ -59,12 +59,20 @@ export const Fighters = styled.div`
 `;
 
 export const Fighter = styled.button<{ $side: Side; $isSelected: boolean }>`
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
 	padding: 0;
 	overflow: hidden;
 	cursor: pointer;
 	border: 3px solid ${(props) => props.theme.color.primary400};
 	border-radius: ${(props) => props.theme.size.size50};
 	background-color: ${(props) => props.theme.color.primary300};
+
+	&:disabled {
+		cursor: not-allowed;
+		opacity: 0.35;
+	}
 
 	${(props) =>
 		props.$isSelected &&
