@@ -3,6 +3,7 @@ import { getRandomNumber } from "@src/utils/Random";
 
 import type { AttackButton, Direction, Fighter, FighterData, GameInfo, GameStatus, Spark } from "./Game.types";
 import { ATTACKS, clamp, createFighter, getAttackName, getCpuDecision, getRoundWinner, isBlocking, isFree, isHitting, isOnGround } from "./Game.utils";
+import { PixelSprites } from "./pixel/PixelSprites";
 import { blendPose, getTargetPose } from "./Poses";
 import { SPARK_TIME, Sprites } from "./Sprites";
 
@@ -89,6 +90,8 @@ export class Game {
 				this.draw(ctx);
 			},
 		});
+
+		fighters.filter((fighter) => fighter.art === "karate").forEach((fighter) => PixelSprites.prepare(fighter));
 
 		this.resize();
 		this.resizeObserver = new ResizeObserver(() => this.resize());

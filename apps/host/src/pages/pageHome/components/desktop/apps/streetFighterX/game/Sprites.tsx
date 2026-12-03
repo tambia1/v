@@ -1,4 +1,5 @@
 import type { Fighter, FighterData, Pose, Spark } from "./Game.types";
+import { PixelSprites } from "./pixel/PixelSprites";
 import { POSES } from "./Poses";
 
 type Point = { x: number; y: number };
@@ -239,7 +240,13 @@ export const Sprites = {
 		ctx.save();
 		ctx.translate(fighter.x, ground - fighter.y);
 		ctx.scale(fighter.facing, 1);
-		drawBody(ctx, fighter.data, fighter.pose);
+
+		if (fighter.data.art === "karate") {
+			PixelSprites.drawFighter(ctx, fighter);
+		} else {
+			drawBody(ctx, fighter.data, fighter.pose);
+		}
+
 		ctx.restore();
 	},
 
@@ -266,6 +273,12 @@ export const Sprites = {
 	},
 
 	drawPortrait: (ctx: CanvasRenderingContext2D, data: FighterData, size: number) => {
+		if (data.art === "karate") {
+			PixelSprites.drawPortrait(ctx, data, size);
+
+			return;
+		}
+
 		const scale = size / 76;
 
 		ctx.save();

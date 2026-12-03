@@ -9,6 +9,7 @@ export type FighterData = {
 	hasBeard: boolean;
 	outfit: string;
 	trim: string;
+	art?: "karate";
 	build: number;
 	speed: number;
 	power: number;
