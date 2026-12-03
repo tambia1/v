@@ -114,7 +114,8 @@ import { Todo } from "@apps/todo/Todo";
 `apps` is an array of pages on the desktop:
 
 - First array: regular apps
-- Second array: test and demo apps (usually `roles: ["admin"]`)
+- Second array: games
+- Third array: test and demo apps (usually `roles: ["admin"]`)
 
 Heavy apps (big dependencies, models, 3D) are lazy-loaded; the desktop shows a loader while they load:
 
