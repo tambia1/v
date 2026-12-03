@@ -106,6 +106,18 @@ export type Home = {
 		title: string;
 	};
 
+	skyAce: {
+		title: string;
+		start: string;
+		gameOver: string;
+		help: string;
+		score: string;
+		wave: string;
+		lives: string;
+		power: string;
+		roll: string;
+	};
+
 	ninja: {
 		title: string;
 	};

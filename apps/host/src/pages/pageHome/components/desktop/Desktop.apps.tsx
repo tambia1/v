@@ -25,6 +25,7 @@ import { EmojiFace } from "./apps/EmojiFace/EmojiFace";
 import { NightVision } from "./apps/nightVision/NightVision";
 import { Redis } from "./apps/redis/Redis";
 import { Shush } from "./apps/shush/Shush";
+import { SkyAce } from "./apps/skyAce/SkyAce";
 import { SmileClock } from "./apps/smileClock/SmileClock";
 import { Snake } from "./apps/snake/Snake";
 import { Speed } from "./apps/speed/Speed";
@@ -87,6 +88,7 @@ export const apps: App[][] = [
 		{ id: "nightVision", roles: ["admin", "user", "guest"], title: <T>{lang.nightVision.title}</T>, icon: "nightVision", component: <NightVision /> },
 		{ id: "commander", roles: ["admin", "user", "guest"], title: <T>{lang.commander.title}</T>, icon: "commander", component: <Commander /> },
 		{ id: "chatBot", roles: ["admin", "user", "guest"], title: <T>{lang.chatBot.title}</T>, icon: "chatBot", component: <ChatBot /> },
+		{ id: "skyAce", roles: ["admin", "user", "guest"], title: <T>{lang.skyAce.title}</T>, icon: "skyAce", component: <SkyAce /> },
 	],
 	[
 		{ id: "test", roles: ["admin"], title: <T>{lang.test.title}</T>, icon: "test", component: <Test /> },

@@ -106,6 +106,18 @@ export const translation: Home = {
 		title: "Snake",
 	},
 
+	skyAce: {
+		title: "Sky Ace",
+		start: "Start",
+		gameOver: "Game Over",
+		help: "Drag or use the arrow keys to fly. Press Roll or Space to dodge.",
+		score: "Score",
+		wave: "Wave",
+		lives: "Lives",
+		power: "Power",
+		roll: "Roll",
+	},
+
 	ninja: {
 		title: "Ninja",
 	},

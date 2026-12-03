@@ -106,6 +106,18 @@ export const translation: Home = {
 		title: "Snake",
 	},
 
+	skyAce: {
+		title: "Sky Ace",
+		start: "Aloita",
+		gameOver: "Peli ohi",
+		help: "Lennä vetämällä tai nuolinäppäimillä. Väistä Kierre-painikkeella tai välilyönnillä.",
+		score: "Pisteet",
+		wave: "Aalto",
+		lives: "Elämät",
+		power: "Teho",
+		roll: "Kierre",
+	},
+
 	ninja: {
 		title: "Ninja",
 	},
