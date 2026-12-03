@@ -1,43 +1,59 @@
 ---
 name: git-branches
-description: Git branch workflow for this repo - every change gets its own branch, merged to main at the end with a merge commit. Use before making any change to files in this repo, and when committing or merging.
+description: Git workflow for this repo - create and push a branch first, commit and push every change on it, then merge, push main and release only when the user says so. Use before making any change to files in this repo, and when committing, pushing, merging or releasing.
 ---
 
 # Git branches
 
-Never commit changes directly to `main`. Every change gets its own branch and is merged to `main` when it's done.
+Never commit changes directly to `main`. The user decides when to merge, push `main` and release. Each of these is a separate step: finishing one is not permission for the next.
 
-## 1. Start
+## 1. Create a branch and push it
 
-Before editing, create a branch from `main`:
+When the user asks for changes, before editing anything:
 
 ```bash
 git switch main
 git switch -c games-page
+git push -u origin games-page
 ```
 
 - Name: short, lowercase, words separated by `-`
-- One branch per topic. Follow-up changes to the same topic stay on the same branch
-- If there are already uncommitted changes on `main`, create the branch first; they move with it
+- If already on a branch for the current work, stay on it
 
-## 2. Work
+## 2. Commit and push every change
 
-Commit on the branch. Run `vp check` before each commit.
+Make all the changes on the same branch, one after the other, until the user says the work is finished. After each change:
 
-## 3. Merge
+```bash
+vp check
+git add <files>
+git commit -m "Move games to their own desktop page"
+git push
+```
 
-When the change is done and checked, merge it to `main` with a merge commit:
+## 3. Merge, only when the user says to merge
 
 ```bash
 git switch main
 git merge --no-ff --no-edit games-page
-git branch -d games-page
 ```
 
-Always use `--no-ff`. A fast-forward puts the commits on the main line and the branch disappears from the graph.
+- Always use `--no-ff`, so the branch stays visible in the graph
+- Keep the branch, locally and on origin. Don't delete it
+- Don't push `main` yet
 
-## Don't
+## 4. Push main, only when the user says to push
 
-- Don't push unless asked
-- Don't rewrite commits that are already pushed
-- The release script is the only thing that commits directly to `main`
+```bash
+git push origin main
+```
+
+## 5. Release, only when the user says to release
+
+From `apps/host`, on a clean `main` that matches `origin/main`:
+
+```bash
+npm run release
+```
+
+It commits, tags and pushes the build by itself.
