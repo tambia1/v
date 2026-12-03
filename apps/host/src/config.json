@@ -1,7 +1,7 @@
 {
 	"chat": {
-		"port": 5002,
-		"host": "smj8f2b1-5002.euw.devtunnels.ms"
+		"port": 5004,
+		"host": "smj8f2b1-5004.euw.devtunnels.ms"
 	},
 
 	"redis": {

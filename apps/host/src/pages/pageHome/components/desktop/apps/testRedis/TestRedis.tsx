@@ -12,7 +12,7 @@ export const TestRedis = () => {
 	const handleOnClickSetKey = async () => {
 		try {
 			setMessage("Sending message...");
-			const response = await fetch("http://localhost:5004/setRedisKey?value=Jim");
+			const response = await fetch("http://localhost:5003/setRedisKey?value=Jim");
 			const data = await response.json();
 			setMessage(`Message received: ${data.message}`);
 		} catch (error) {
@@ -23,7 +23,7 @@ export const TestRedis = () => {
 	const handleOnClickGetKey = async () => {
 		try {
 			setMessage("Getting message...");
-			const response = await fetch("http://localhost:5004/getRedisKey");
+			const response = await fetch("http://localhost:5003/getRedisKey");
 			const data = await response.json();
 			setMessage(`Message received: ${data.value}`);
 		} catch (error) {
