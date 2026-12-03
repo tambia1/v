@@ -21,6 +21,9 @@ export const UtilsTouch = {
 		const MOUSE_ENTER = "mouseenter";
 		const MOUSE_OUT = "mouseout";
 
+		const listeners = new AbortController();
+		const { signal } = listeners;
+
 		let status: "" | "down" | "move" | "up" | "out" = "";
 		let boundingX = 0;
 		let boundingY = 0;
@@ -53,7 +56,7 @@ export const UtilsTouch = {
 			return (e as MouseEvent).pageY || 0;
 		};
 
-		div.addEventListener(MOUSE_DOWN, (e: TouchEvent | MouseEvent) => {
+		const mouseDownListener = (e: TouchEvent | MouseEvent) => {
 			//mouse down
 			// e.preventDefault();
 
@@ -72,57 +75,59 @@ export const UtilsTouch = {
 			timeStart = Date.now();
 
 			onTouchStart?.(e, sx, sy, x, y, 0);
+		};
 
-			//mouse up
-			const mouseUpListener = (e: TouchEvent | MouseEvent) => {
-				// e.preventDefault();
+		div.addEventListener(MOUSE_DOWN, mouseDownListener, { signal });
 
-				const x = Math.floor(getX(e) - boundingX + div.scrollLeft);
-				const y = Math.floor(getY(e) - boundingY + div.scrollTop);
+		//mouse up
+		const mouseUpListener = (e: TouchEvent | MouseEvent) => {
+			// e.preventDefault();
 
-				timeEnd = Date.now();
+			const x = Math.floor(getX(e) - boundingX + div.scrollLeft);
+			const y = Math.floor(getY(e) - boundingY + div.scrollTop);
 
-				const time = timeEnd - timeStart;
+			timeEnd = Date.now();
 
-				if (status === "down" || status === "move") {
-					status = "up";
-					div.setAttribute("isPressed", "false");
+			const time = timeEnd - timeStart;
 
-					onTouchEnd?.(e, sx, sy, x, y, time);
-				}
+			if (status === "down" || status === "move") {
+				status = "up";
+				div.setAttribute("isPressed", "false");
 
-				if (status === "out") {
-					status = "";
-					onTouchCancel?.(e, sx, sy, x, y, time);
-				}
-			};
+				onTouchEnd?.(e, sx, sy, x, y, time);
+			}
 
-			document.addEventListener(MOUSE_UP, mouseUpListener, { passive: false });
+			if (status === "out") {
+				status = "";
+				onTouchCancel?.(e, sx, sy, x, y, time);
+			}
+		};
 
-			//mouse out
-			const mouseOutListener = () => {
-				// e.preventDefault();
+		document.addEventListener(MOUSE_UP, mouseUpListener, { passive: false, signal });
 
-				if (status === "down") {
-					status = "out";
-					div.setAttribute("isPressed", "false");
-				}
-			};
+		//mouse out
+		const mouseOutListener = () => {
+			// e.preventDefault();
 
-			document.addEventListener(MOUSE_OUT, mouseOutListener, { passive: false });
+			if (status === "down") {
+				status = "out";
+				div.setAttribute("isPressed", "false");
+			}
+		};
 
-			//mouse enter
-			const mouseEnterListener = () => {
-				// e.preventDefault();
+		document.addEventListener(MOUSE_OUT, mouseOutListener, { passive: false, signal });
 
-				if (status === "out") {
-					status = "down";
-					div.setAttribute("isPressed", "true");
-				}
-			};
+		//mouse enter
+		const mouseEnterListener = () => {
+			// e.preventDefault();
 
-			document.addEventListener(MOUSE_ENTER, mouseEnterListener, { passive: false });
-		});
+			if (status === "out") {
+				status = "down";
+				div.setAttribute("isPressed", "true");
+			}
+		};
+
+		document.addEventListener(MOUSE_ENTER, mouseEnterListener, { passive: false, signal });
 
 		//mouse move
 		const mouseMoveListener = (e: TouchEvent | MouseEvent) => {
@@ -138,9 +143,11 @@ export const UtilsTouch = {
 			onTouchMove?.(e, sx, sy, x, y, time);
 		};
 
-		document.addEventListener(MOUSE_MOVE, mouseMoveListener, { passive: false });
+		document.addEventListener(MOUSE_MOVE, mouseMoveListener, { passive: false, signal });
 
 		status = "";
 		div.setAttribute("isPressed", "false");
+
+		return () => listeners.abort();
 	},
 };

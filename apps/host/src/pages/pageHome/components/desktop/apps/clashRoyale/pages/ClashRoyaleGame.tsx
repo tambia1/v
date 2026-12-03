@@ -12,8 +12,10 @@ export const ClashRoyaleGame = ({ arenaType }: Props) => {
 	const refBoard = useRef<HTMLDivElement>(null);
 
 	useEffect(() => {
+		let game: Game | null = null;
+
 		if (refBoard.current) {
-			const game = new Game({
+			game = new Game({
 				board: refBoard.current,
 				goodPlayerName: "Player Green",
 				badPlayerName: "Player Red",
@@ -25,6 +27,10 @@ export const ClashRoyaleGame = ({ arenaType }: Props) => {
 
 			game.start();
 		}
+
+		return () => {
+			game?.stop();
+		};
 	}, [arenaType]);
 
 	return (

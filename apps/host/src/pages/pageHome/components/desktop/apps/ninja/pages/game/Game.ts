@@ -51,6 +51,7 @@ export class Game {
 
 	private gameState: "idle" | "playing" | "paused";
 	private requestAnimationFrameId: number;
+	private stopTouches = () => {};
 
 	private arrFruit: Fruit[];
 	private arrFruitCallbackCounter;
@@ -89,7 +90,7 @@ export class Game {
 	}
 
 	private initTouches() {
-		UtilsTouch.listenToTouches({
+		this.stopTouches = UtilsTouch.listenToTouches({
 			div: this.canvas,
 			onTouchStart: (_e, _sx, _sy, x, y, _time) => {
 				this.isTouchStart = true;
@@ -136,6 +137,7 @@ export class Game {
 	public stopGame() {
 		this.gameState = "idle";
 		window.cancelAnimationFrame(this.requestAnimationFrameId);
+		this.stopTouches();
 	}
 
 	private createFruitAnimation() {

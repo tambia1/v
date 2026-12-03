@@ -62,6 +62,7 @@ export class Game {
 	private map: Map[][] = [];
 
 	private gameEngine: GameEngine;
+	private stopTouches = () => {};
 
 	private hoveredEntity: Entity | null = null;
 	private selectedEntity: Entity | null = null;
@@ -103,6 +104,7 @@ export class Game {
 
 	public stop() {
 		this.gameEngine.stop();
+		this.stopTouches();
 	}
 
 	private update(timeDif: number) {
@@ -134,7 +136,7 @@ export class Game {
 	}
 
 	private initTouches(div: HTMLDivElement) {
-		UtilsTouch.listenToTouches({
+		this.stopTouches = UtilsTouch.listenToTouches({
 			div: div,
 			onTouchMove: (_e, _sx, _sy, x, y, _time) => {
 				this.hoveredGridX = Math.floor(x / GRID_SIZE);

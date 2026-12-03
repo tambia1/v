@@ -12,8 +12,10 @@ export const PageGame = ({ arenaType }: Props) => {
 	const refBoard = useRef<HTMLDivElement>(null);
 
 	useEffect(() => {
+		let game: Game | null = null;
+
 		if (refBoard.current) {
-			const game = new Game({
+			game = new Game({
 				board: refBoard.current,
 				playersNames: ["Player Green", "Player Red"],
 				arenaType: arenaType,
@@ -24,6 +26,10 @@ export const PageGame = ({ arenaType }: Props) => {
 
 			game.start();
 		}
+
+		return () => {
+			game?.stop();
+		};
 	}, [arenaType]);
 
 	return (

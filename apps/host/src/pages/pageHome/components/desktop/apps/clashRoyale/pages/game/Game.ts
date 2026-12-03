@@ -32,6 +32,7 @@ export class Game {
 	private adapter: number[][] = [];
 
 	private gameEngine: GameEngine;
+	private stopTouches = () => {};
 
 	constructor({ board, goodPlayerName, badPlayerName, arenaType, onGameOver }: GameProps) {
 		this.board = board;
@@ -71,6 +72,7 @@ export class Game {
 
 	public stop() {
 		this.gameEngine.stop();
+		this.stopTouches();
 	}
 
 	private update(timeDif: number) {
@@ -104,7 +106,7 @@ export class Game {
 	}
 
 	private initTouches() {
-		UtilsTouch.listenToTouches({
+		this.stopTouches = UtilsTouch.listenToTouches({
 			div: this.board,
 			onTouchEnd: (_e, _sx, _sy, x, y, _time) => {
 				//up

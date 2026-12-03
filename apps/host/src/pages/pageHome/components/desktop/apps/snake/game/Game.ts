@@ -19,6 +19,7 @@ export class Game {
 	private ctx!: CanvasRenderingContext2D;
 
 	private requestAnimationFrameId!: number;
+	private stopTouches = () => {};
 	private timeOld!: number;
 	private timeNow!: number;
 	private timeDif!: number;
@@ -60,7 +61,7 @@ export class Game {
 	}
 
 	private initTouches() {
-		UtilsTouch.listenToTouches({
+		this.stopTouches = UtilsTouch.listenToTouches({
 			div: this.canvas,
 			onTouchEnd: (_e, _sx, _sy, x, y, _time) => {
 				if (this.gameState !== "playing") {
@@ -133,6 +134,7 @@ export class Game {
 
 	public destroy() {
 		this.stop();
+		this.stopTouches();
 
 		this.board.removeChild(this.canvas);
 
