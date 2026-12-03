@@ -4,6 +4,9 @@ import styled from "@emotion/styled";
 import background from "../../assets/background.webp";
 import type { AttackButton } from "../../game/Game.types";
 
+const COLOR_LIFE = "#22c55e";
+const COLOR_DAMAGE = "#dc2626";
+
 export const Fight = styled.div`
 	position: relative;
 	width: 100%;
@@ -54,7 +57,8 @@ export const Health = styled.div`
 	overflow: hidden;
 
 	border: 2px solid ${(props) => props.theme.color.primary900};
-	background-color: ${(props) => props.theme.color.danger500};
+	border-radius: ${(props) => props.theme.size.size50};
+	background-color: ${COLOR_DAMAGE};
 `;
 
 export const HealthValue = styled.div<{ $percent: number; $isOpponent: boolean }>`
@@ -64,7 +68,7 @@ export const HealthValue = styled.div<{ $percent: number; $isOpponent: boolean }
 	width: ${(props) => props.$percent}%;
 	transition: width 0.2s ease;
 
-	background-color: ${(props) => props.theme.color.secondary500};
+	background-color: ${COLOR_LIFE};
 
 	${(props) =>
 		props.$isOpponent
