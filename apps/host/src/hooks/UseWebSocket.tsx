@@ -1,62 +1,67 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
 
-export type TypeWebSocketSend = (message: {}) => void;
+type Props = {
+	url: string;
+	onOpen?: (event: Event) => void;
+	onClose?: (event: CloseEvent) => void;
+	onError?: (event: Event) => void;
+	onMessage?: (event: MessageEvent) => void;
+};
 
-export interface TypeWebSocketMessage {
-	[key: string]: {};
-}
+export const useWebSocket = ({ url, onMessage, onOpen, onClose, onError }: Props) => {
+	const refWs = useRef<WebSocket>(null);
+	const onMessageRef = useRef(onMessage);
+	const onOpenRef = useRef(onOpen);
+	const onCloseRef = useRef(onClose);
+	const onErrorRef = useRef(onError);
 
-export const useWebSocket = <TypeWebSocketMessageCustom,>(url: string) => {
-	const [webSocket, setWebSocket] = useState<WebSocket | null>(null);
-
-	const [webSocketOpen, setWebSocketOpen] = useState();
-	const [webSocketClose, setWebSocketClose] = useState();
-	const [webSocketError, setWebSocketError] = useState();
-	const [webSocketMessage, setWebSockMessage] = useState<TypeWebSocketMessage | TypeWebSocketMessageCustom>({});
-
-	const webSocketSend: TypeWebSocketSend = (message: {}) => {
-		webSocket?.send(JSON.stringify(message));
-	};
+	// Update refs when callbacks change, but don't trigger reconnection
+	useEffect(() => {
+		onMessageRef.current = onMessage;
+		onOpenRef.current = onOpen;
+		onCloseRef.current = onClose;
+		onErrorRef.current = onError;
+	}, [onMessage, onOpen, onClose, onError]);
 
 	useEffect(() => {
-		const ws = new WebSocket(url, ["soap", "wamp"]);
+		const ws = new WebSocket(url);
 
-		ws.onopen = () => {
-			setWebSocketOpen(undefined);
+		ws.onopen = (event: Event) => {
+			console.log("WebSocket open", event);
+			onOpenRef.current?.(event);
 		};
 
-		ws.onclose = () => {
-			setWebSocketClose(undefined);
+		ws.onclose = (event: CloseEvent) => {
+			console.log("WebSocket close", event);
+			onCloseRef.current?.(event);
 		};
 
-		ws.onerror = () => {
-			setWebSocketError(undefined);
+		ws.onerror = (event: Event) => {
+			console.log("WebSocket error: ", event);
+			onErrorRef.current?.(event);
 		};
 
-		ws.onmessage = (e) => {
-			let data: {} = {};
-
-			try {
-				data = JSON.parse(e.data);
-			} catch (error) {
-				data = { error: error };
-			}
-
-			setWebSockMessage(data);
+		ws.onmessage = (event: MessageEvent) => {
+			console.log("WebSocket message: ", event);
+			onMessageRef.current?.(event);
 		};
 
-		setWebSocket(ws);
+		refWs.current = ws;
 
 		return () => {
-			ws.close();
+			ws?.close();
 		};
-	}, []);
+	}, [url]);
+
+	const sendMessage = (message: string) => {
+		if (refWs.current) {
+			refWs.current.send(message);
+		} else {
+			console.error("WebSocket connection not established.");
+		}
+	};
 
 	return {
-		webSocketOpen,
-		webSocketClose,
-		webSocketError,
-		webSocketMessage,
-		webSocketSend,
+		sendMessage,
 	};
 };

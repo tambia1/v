@@ -1,10 +1,11 @@
+import { UtilsImage } from "@src/utils/Image";
+
 import { GRID_SIZE } from "../../Constants";
 import { Entity } from "../../core/Entity";
 import { Position } from "../../core/Position";
 import { HeavyTank } from "../../units/HeavyTank";
 import { Jeep } from "../../units/Jeep";
 import { LightTank } from "../../units/LightTank";
-import { UtilsImage } from "../../utils/UtilsImage";
 import { ProductionBuilding } from "../ProductionBuilding";
 import image from "./images/factory.png";
 

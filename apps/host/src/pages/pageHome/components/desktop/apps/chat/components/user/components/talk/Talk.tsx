@@ -1,11 +1,11 @@
+import { useLoggerStore } from "@apps/debug/Debug";
 import { Modal } from "@src/components/modal/Modal";
 import config from "@src/config.json";
+import { useWebSocket } from "@src/hooks/UseWebSocket";
 import { lang } from "@src/locales/i18n";
 import { T } from "@src/locales/T";
 import { useEffect, useRef, useState } from "react";
 
-import { useLoggerStore } from "../../../../../debug/Debug";
-import { useWebSocket } from "../../../../hooks/UseWebSocket";
 import type { AvatarType } from "../avatar/Avatar.styles";
 import { BubbleMe } from "./bubbleMe/BubbleMe";
 import { BubbleOther } from "./bubbleOther/BubbleOther";

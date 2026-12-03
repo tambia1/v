@@ -1,9 +1,10 @@
+import { UtilsCanvas } from "@src/utils/Canvas";
+import { GameEngine } from "@src/utils/GameEngine";
+import { UtilsPath } from "@src/utils/Path";
+import { getRandomNumber } from "@src/utils/Random";
+import { UtilsTouch } from "@src/utils/Touch";
+
 import { Arena, type ArenaType } from "./Arena";
-import { GameEngine } from "./core/GameEngine";
-import { UtilsCanvas } from "./core/UtilsCanvas";
-import { UtilsMath } from "./core/UtilsMath";
-import { UtilsPath } from "./core/UtilsPath";
-import { UtilsTouch } from "./core/UtilsTouch";
 import { type PlayerType as IPlayerType, Player } from "./Player";
 
 type GameProps = {
@@ -46,6 +47,8 @@ export class Game {
 
 		this.gameEngine = new GameEngine({
 			div: this.board,
+			width: this.board.offsetWidth,
+			height: this.board.offsetHeight,
 			onStart: ({ ctx, timeDif }) => {
 				this.initTouches();
 				this.initGrid();
@@ -461,15 +464,15 @@ export class Game {
 		for (let i = 0; i < this.players.length; i++) {
 			if (this.players[i].getType() === "bad") {
 				if (this.players[i].getStackSelected() === -1) {
-					const j = UtilsMath.getRandomNumber(1, this.players[i].getStacks().length - 1);
+					const j = getRandomNumber(1, this.players[i].getStacks().length - 1);
 
 					if (this.players[i].getStacks()[j] != null) {
 						this.players[i].setStackSelected(j);
 						this.players[i].getStacks()[j]?.setScale(this.players[i].getStacks()[j]?.getScale() || 0, Player.STACK_SCALE_SELECTED, 300);
 					}
 				} else {
-					const x = UtilsMath.getRandomNumber(this.grid.x1, this.grid.x2);
-					const y = UtilsMath.getRandomNumber(this.grid.y1, this.grid.y2 / 2.2);
+					const x = getRandomNumber(this.grid.x1, this.grid.x2);
+					const y = getRandomNumber(this.grid.y1, this.grid.y2 / 2.2);
 
 					this.players[i].putSelectedStackOnGrid(x, y);
 				}

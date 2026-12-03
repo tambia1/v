@@ -1,9 +1,10 @@
+import { UtilsImage } from "@src/utils/Image";
+
 import { GRID_SIZE } from "../../Constants";
 import { Entity } from "../../core/Entity";
 import { Position } from "../../core/Position";
 import { Commando } from "../../units/Commando";
 import { Infantry } from "../../units/Infantry";
-import { UtilsImage } from "../../utils/UtilsImage";
 import { ProductionBuilding } from "../ProductionBuilding";
 import image from "./images/barracks.png";
 

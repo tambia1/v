@@ -1,4 +1,4 @@
-import { User } from "../../../Desktop.types";
+import { User } from "@src/pages/pageHome/components/desktop/Desktop.types";
 
 export const dbUsers: { [userId in string]: User } = {
 	user_1: {

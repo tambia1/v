@@ -1,7 +1,6 @@
+import { LanguageName, languages } from "@src/locales/i18n.types";
 import { useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
-
-import { LanguageName, languages } from "../../../locales/i18n.types";
 
 type Props = {
 	onChange: (language: LanguageName) => void;

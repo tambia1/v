@@ -1,6 +1,6 @@
 import { Animation } from "@src/utils/Animation";
+import { UtilsImage } from "@src/utils/Image";
 
-import { UtilsImage } from "./core/UtilsImage";
 import imageAmazon from "./images/units/amazon.png";
 import imageGiant from "./images/units/giant.png";
 import imageGoblin from "./images/units/goblin.png";

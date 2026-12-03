@@ -1,3 +1,6 @@
+import { GameEngine } from "@src/utils/GameEngine";
+import { UtilsTouch } from "@src/utils/Touch";
+
 import { Arena, type ArenaType } from "./Arena";
 import { AirField } from "./buildings/airField/AirField";
 import { Barracks } from "./buildings/barracks/Barracks";
@@ -20,8 +23,6 @@ import { Infantry } from "./units/Infantry";
 import { Jeep } from "./units/Jeep";
 import { LightTank } from "./units/LightTank";
 import { Unit } from "./units/Unit";
-import { GameEngine } from "./utils/GameEngine";
-import { UtilsTouch } from "./utils/UtilsTouch";
 import { Weapon } from "./weapons/Weapon";
 
 type GameProps = {

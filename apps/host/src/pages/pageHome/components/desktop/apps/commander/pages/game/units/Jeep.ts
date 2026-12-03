@@ -1,6 +1,7 @@
+import { UtilsImage } from "@src/utils/Image";
+
 import { GRID_SIZE } from "../Constants";
 import { Position } from "../core/Position";
-import { UtilsImage } from "../utils/UtilsImage";
 import { MachineGun } from "../weapons/MachineGun";
 import { Rpg } from "../weapons/Rpg";
 import { Stinger } from "../weapons/Stinger";

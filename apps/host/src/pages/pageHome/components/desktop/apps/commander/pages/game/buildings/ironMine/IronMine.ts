@@ -1,7 +1,8 @@
+import { UtilsImage } from "@src/utils/Image";
+
 import { GRID_SIZE } from "../../Constants";
 import { Entity } from "../../core/Entity";
 import { Position } from "../../core/Position";
-import { UtilsImage } from "../../utils/UtilsImage";
 import { ResourceBuilding } from "../ResourceBuilding";
 import image from "./images/ironMine.png";
 

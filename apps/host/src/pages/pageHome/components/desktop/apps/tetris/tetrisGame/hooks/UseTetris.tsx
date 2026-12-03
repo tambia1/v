@@ -1,3 +1,4 @@
+import { getRandomNumber } from "@src/utils/Random";
 import { useEffect, useState } from "react";
 
 import { usePolling } from "./UsePolling";
@@ -276,10 +277,6 @@ const pieces = [
 		[0, 1, 0, 0],
 	],
 ];
-
-const getRandomNumber = (min: number, max: number) => {
-	return Math.floor(Math.random() * (max - min + 1)) + min;
-};
 
 const getRandomPieceNumber = () => {
 	const min = 1;

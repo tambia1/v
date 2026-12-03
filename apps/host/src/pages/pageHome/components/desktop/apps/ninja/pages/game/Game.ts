@@ -1,6 +1,7 @@
-import { getRandomNumber } from "../../../../../../../../utils/Random";
-import { UtilsImage } from "../../../clashRoyale/pages/game/core/UtilsImage";
-import { UtilsTouch } from "../../../clashRoyale/pages/game/core/UtilsTouch";
+import { UtilsImage } from "@src/utils/Image";
+import { getRandomNumber } from "@src/utils/Random";
+import { UtilsTouch } from "@src/utils/Touch";
+
 import { Fruit } from "./Fruit";
 import imageApple from "./images/apple.png";
 import imageBanana from "./images/banana.png";
@@ -109,6 +110,9 @@ export class Game {
 				}
 			},
 			onTouchEnd: (_e, _sx, _sy, _x, _y, _time) => {
+				this.isTouchStart = false;
+			},
+			onTouchCancel: (_e, _sx, _sy, _x, _y, _time) => {
 				this.isTouchStart = false;
 			},
 		});

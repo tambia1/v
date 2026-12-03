@@ -1,6 +1,6 @@
 import { Animation } from "@src/utils/Animation";
+import { UtilsImage } from "@src/utils/Image";
 
-import { UtilsImage } from "./core/UtilsImage";
 import imageCastle1 from "./images/castles/castle1.webp";
 import imageCastle2 from "./images/castles/castle2.webp";
 import imageCastle3 from "./images/castles/castle3.webp";

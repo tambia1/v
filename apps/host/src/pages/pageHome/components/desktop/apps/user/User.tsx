@@ -4,11 +4,11 @@ import { Loader } from "@src/components/loader/Loader";
 import { lang } from "@src/locales/i18n";
 import { T } from "@src/locales/T";
 import { StoreUser } from "@src/pages/pageHome/components/desktop/apps/user/stores/StoreUser";
+import { useBarMain } from "@src/pages/pageHome/components/desktop/hooks/UseBarMain";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
 
-import { useBarMain } from "../../hooks/UseBarMain";
 import { Api } from "./api/Api";
 import * as S from "./User.styles";
 import type { Message } from "./User.types";

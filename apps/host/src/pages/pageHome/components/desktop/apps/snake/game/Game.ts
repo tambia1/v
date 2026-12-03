@@ -1,5 +1,5 @@
-import { UtilsCanvas } from "./UtilsCanvas";
-import { UtilsTouch } from "./UtilsTouch";
+import { UtilsCanvas } from "@src/utils/Canvas";
+import { UtilsTouch } from "@src/utils/Touch";
 
 type GameProps = {
 	board: HTMLElement;

@@ -1,6 +1,7 @@
+import { UtilsImage } from "@src/utils/Image";
+
 import { Entity } from "../core/Entity";
 import { Position } from "../core/Position";
-import { UtilsImage } from "../utils/UtilsImage";
 import image from "./images/tankBarrel75.png";
 import { Weapon } from "./Weapon";
 

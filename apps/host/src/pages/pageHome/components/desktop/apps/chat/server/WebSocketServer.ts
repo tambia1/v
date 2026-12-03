@@ -1,10 +1,10 @@
 import https from "https";
 import fs from "node:fs";
 
+import config from "@src/config.json";
 import { log } from "@src/utils/Terminal";
+import { getUniqueId } from "@src/utils/UniqueId";
 import WebSocket, { WebSocketServer } from "ws";
-
-import config from "./../../../../../../../config.json";
 
 const HOST = "0.0.0.0";
 const PORT: number = config.chat.port;
@@ -126,14 +126,4 @@ function sendMessage(message: Message) {
 			extendedClient.send(JSON.stringify({ action: "message", clientId: extendedClient.clientId, messages: messages }));
 		}
 	});
-}
-
-function getUniqueId(): string {
-	const getRandomNumber = (): string => {
-		return Math.floor(Math.random() * 1_000_0)
-			.toString()
-			.padStart(4, "0");
-	};
-
-	return `${getRandomNumber()}-${getRandomNumber()}-${getRandomNumber()}-${getRandomNumber()}`;
 }

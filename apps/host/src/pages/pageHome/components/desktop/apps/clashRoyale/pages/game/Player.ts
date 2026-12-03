@@ -1,6 +1,7 @@
+import { UtilsImage } from "@src/utils/Image";
+import { getRandomNumber } from "@src/utils/Random";
+
 import { Castle, type CastleType as ICastleType } from "./Castle";
-import { UtilsImage } from "./core/UtilsImage";
-import { UtilsMath } from "./core/UtilsMath";
 import imageelixirBg from "./images/misc/elixirBg.png";
 import imageElixirFg from "./images/misc/elixirFg.png";
 import { type UnitType as IUnitType, Unit } from "./Unit";
@@ -99,7 +100,7 @@ export class Player {
 		this.decks = [];
 
 		while (deck.length > 0) {
-			const j = UtilsMath.getRandomNumber(0, deck.length - 1);
+			const j = getRandomNumber(0, deck.length - 1);
 			this.decks.push(deck[j]);
 
 			deck.splice(j, 1);

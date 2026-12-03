@@ -1,7 +1,6 @@
+import { Theme, themes } from "@src/theme/Theme.types";
 import { useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
-
-import { Theme, themes } from "../../../theme/Theme.types";
 
 type Props = {
 	onChange: (themeName: Theme["themeName"]) => void;
