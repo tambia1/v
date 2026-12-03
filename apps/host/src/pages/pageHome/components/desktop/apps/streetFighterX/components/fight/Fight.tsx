@@ -1,0 +1,105 @@
+import { Button } from "@src/components/button/Button";
+import { lang } from "@src/locales/i18n";
+import { T } from "@src/locales/T";
+import { useEffect, useRef, useState } from "react";
+
+import { Game } from "../../game/Game";
+import type { FighterData, GameInfo } from "../../game/Game.types";
+import { MAX_HEALTH } from "../../game/Game.utils";
+import { Joystick } from "../joystick/Joystick";
+import * as S from "./Fight.styles";
+
+type Props = {
+	player: FighterData;
+	opponent: FighterData;
+	isRotated: boolean;
+	onExit: () => void;
+};
+
+export const Fight = ({ player, opponent, isRotated, onExit }: Props) => {
+	const refBoard = useRef<HTMLDivElement>(null);
+	const refGame = useRef<Game | null>(null);
+	const [info, setInfo] = useState<GameInfo>({ status: "round", round: 1, time: 0, health: [MAX_HEALTH, MAX_HEALTH], wins: [0, 0] });
+
+	useEffect(() => {
+		if (!refBoard.current) {
+			return;
+		}
+
+		const rival = player === opponent ? { ...opponent, outfit: opponent.trim, trim: opponent.outfit } : opponent;
+		const game = new Game({ board: refBoard.current, fighters: [player, rival], onChange: setInfo });
+		refGame.current = game;
+		game.start();
+
+		return () => game.stop();
+	}, [player, opponent]);
+
+	return (
+		<S.Fight>
+			<S.Board ref={refBoard} />
+
+			<S.Hud>
+				<S.Side $isOpponent={false}>
+					<S.Health>
+						<S.HealthValue $percent={(info.health[0] / MAX_HEALTH) * 100} $isOpponent={false} />
+					</S.Health>
+					<S.Label>
+						{player.name} <S.Wins>{"★".repeat(info.wins[0])}</S.Wins>
+					</S.Label>
+				</S.Side>
+				<S.Time>{info.time}</S.Time>
+				<S.Side $isOpponent>
+					<S.Health>
+						<S.HealthValue $percent={(info.health[1] / MAX_HEALTH) * 100} $isOpponent />
+					</S.Health>
+					<S.Label>
+						<S.Wins>{"★".repeat(info.wins[1])}</S.Wins> {opponent.name}
+					</S.Label>
+				</S.Side>
+			</S.Hud>
+
+			{info.status !== "fight" && info.status !== "over" && (
+				<S.Message>
+					{info.status === "round" && (
+						<>
+							<T>{lang.streetFighterX.round}</T> {info.round}
+						</>
+					)}
+					{info.status === "ready" && <T>{lang.streetFighterX.fight}</T>}
+					{info.status === "ko" && <T>{lang.streetFighterX.ko}</T>}
+					{info.status === "timeUp" && <T>{lang.streetFighterX.timeUp}</T>}
+				</S.Message>
+			)}
+
+			{info.status === "over" ? (
+				<S.Menu>
+					<S.MenuTitle>
+						<T>{info.wins[0] > info.wins[1] ? lang.streetFighterX.win : lang.streetFighterX.lose}</T>
+					</S.MenuTitle>
+					<S.MenuButtons>
+						<Button onClick={() => refGame.current?.restart()}>
+							<T>{lang.streetFighterX.rematch}</T>
+						</Button>
+						<Button onClick={onExit}>
+							<T>{lang.streetFighterX.changeFighters}</T>
+						</Button>
+					</S.MenuButtons>
+				</S.Menu>
+			) : (
+				<>
+					<S.Move>
+						<Joystick isRotated={isRotated} onChange={(direction) => refGame.current?.setDirection(direction)} />
+					</S.Move>
+					<S.Attacks>
+						<S.Attack type="button" $attack="punch" onPointerDown={() => refGame.current?.press("punch")}>
+							<T>{lang.streetFighterX.punch}</T>
+						</S.Attack>
+						<S.Attack type="button" $attack="kick" onPointerDown={() => refGame.current?.press("kick")}>
+							<T>{lang.streetFighterX.kick}</T>
+						</S.Attack>
+					</S.Attacks>
+				</>
+			)}
+		</S.Fight>
+	);
+};

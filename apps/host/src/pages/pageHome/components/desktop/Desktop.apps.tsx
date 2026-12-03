@@ -32,6 +32,7 @@ import { Speed } from "./apps/speed/Speed";
 import { Spin } from "./apps/spin/Spin";
 import { Stocks } from "./apps/stocks/Stocks";
 import { Store } from "./apps/store/Store";
+import { StreetFighterX } from "./apps/streetFighterX/StreetFighterX";
 import { TestAnimation } from "./apps/testAnimation/TestAnimation";
 import { TestCouner } from "./apps/testCounter/TestCouner";
 import { TestCube } from "./apps/testCube/TestCube";
@@ -91,6 +92,13 @@ export const apps: App[][] = [
 		{ id: "snake", roles: ["admin", "user", "guest"], title: <T>{lang.snake.title}</T>, icon: "snake", component: <Snake /> },
 		{ id: "commander", roles: ["admin", "user", "guest"], title: <T>{lang.commander.title}</T>, icon: "commander", component: <Commander /> },
 		{ id: "skyAce", roles: ["admin", "user", "guest"], title: <T>{lang.skyAce.title}</T>, icon: "skyAce", component: <SkyAce /> },
+		{
+			id: "streetFighterX",
+			roles: ["admin", "user", "guest"],
+			title: <T>{lang.streetFighterX.title}</T>,
+			icon: "streetFighterX",
+			component: <StreetFighterX />,
+		},
 	],
 	[
 		{ id: "test", roles: ["admin"], title: <T>{lang.test.title}</T>, icon: "test", component: <Test /> },

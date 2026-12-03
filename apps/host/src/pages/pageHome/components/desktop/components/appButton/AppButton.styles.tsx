@@ -27,6 +27,7 @@ import speed from "./assets/speed.png";
 import spin from "./assets/spin.png";
 import stocks from "./assets/stocks.webp";
 import store from "./assets/store.png";
+import streetFighterX from "./assets/streetFighterX.png";
 import test from "./assets/test.png";
 import tetris from "./assets/tetris.png";
 import userLoggedIn from "./assets/userLoggedIn.png";
@@ -65,6 +66,7 @@ export const appIcons = {
 	nightVision,
 	commander,
 	skyAce,
+	streetFighterX,
 } as const;
 
 export type AppIcon = keyof typeof appIcons;

@@ -117,6 +117,24 @@ export type Home = {
 		power: string;
 		roll: string;
 	};
+	streetFighterX: {
+		title: string;
+		player: string;
+		opponent: string;
+		random: string;
+		play: string;
+		help: string;
+		punch: string;
+		kick: string;
+		round: string;
+		fight: string;
+		ko: string;
+		timeUp: string;
+		win: string;
+		lose: string;
+		rematch: string;
+		changeFighters: string;
+	};
 
 	ninja: {
 		title: string;
