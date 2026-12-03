@@ -52,27 +52,41 @@ export const Name = styled.span<{ $side: Side }>`
 export const Fighters = styled.div`
 	display: grid;
 	flex: 1;
-	grid-template-columns: repeat(4, minmax(0, 1fr));
-	grid-template-rows: repeat(2, minmax(0, 1fr));
+	grid-template-columns: repeat(4, auto);
+	align-content: center;
+	justify-content: space-between;
 	gap: ${(props) => props.theme.size.size50};
 	min-height: 0;
+	container-type: size;
 `;
 
-export const Fighter = styled.button<{ $side: Side; $isSelected: boolean }>`
+export const Fighter = styled.button`
 	display: flex;
-	align-items: flex-end;
-	justify-content: center;
+	flex-direction: column;
+	align-items: center;
+	gap: ${(props) => props.theme.size.size50};
 	padding: 0;
-	overflow: hidden;
+	font: inherit;
 	cursor: pointer;
-	border: 3px solid ${(props) => props.theme.color.primary400};
-	border-radius: ${(props) => props.theme.size.size50};
-	background-color: ${(props) => props.theme.color.primary300};
+	border: none;
+
+	color: ${(props) => props.theme.color.primary900};
+	background-color: ${(props) => props.theme.color.transparent};
 
 	&:disabled {
 		cursor: not-allowed;
 		opacity: 0.35;
 	}
+`;
+
+export const Picture = styled.div<{ $side: Side; $isSelected: boolean }>`
+	width: min(25cqw - ${(props) => props.theme.size.size50}, 50cqh - ${(props) => props.theme.size.size250});
+	aspect-ratio: 1;
+	box-sizing: border-box;
+	overflow: hidden;
+	border: 3px solid ${(props) => props.theme.color.primary400};
+	border-radius: ${(props) => props.theme.size.size50};
+	background-color: ${(props) => props.theme.color.primary300};
 
 	${(props) =>
 		props.$isSelected &&
@@ -80,6 +94,11 @@ export const Fighter = styled.button<{ $side: Side; $isSelected: boolean }>`
 			border-color: ${props.$side === "player" ? props.theme.color.info500 : props.theme.color.danger500};
 			background-color: ${props.$side === "player" ? props.theme.color.info300 : props.theme.color.danger300};
 		`}
+`;
+
+export const FighterName = styled.span`
+	height: ${(props) => props.theme.size.size100};
+	white-space: nowrap;
 `;
 
 export const Footer = styled.div`

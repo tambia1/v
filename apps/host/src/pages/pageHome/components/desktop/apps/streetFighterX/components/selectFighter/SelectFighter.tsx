@@ -43,17 +43,11 @@ export const SelectFighter = ({ player, opponent, onSelectPlayer, onSelectOppone
 						</S.SideTitle>
 						<S.Fighters>
 							{FIGHTERS.map((fighter) => (
-								<S.Fighter
-									key={fighter.id}
-									type="button"
-									aria-label={fighter.name}
-									aria-pressed={fighter === selected}
-									disabled={fighter === rival}
-									$side={id}
-									$isSelected={fighter === selected}
-									onClick={() => onSelect(fighter)}
-								>
-									<Portrait fighter={fighter} />
+								<S.Fighter key={fighter.id} type="button" aria-pressed={fighter === selected} disabled={fighter === rival} onClick={() => onSelect(fighter)}>
+									<S.Picture $side={id} $isSelected={fighter === selected}>
+										<Portrait fighter={fighter} />
+									</S.Picture>
+									<S.FighterName>{fighter.name}</S.FighterName>
 								</S.Fighter>
 							))}
 						</S.Fighters>
