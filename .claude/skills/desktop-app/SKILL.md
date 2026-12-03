@@ -7,7 +7,7 @@ description: How to add a new app to the desktop in apps/host (app folder, title
 
 The host app is a phone-like desktop. Every app is a component in `apps/host/src/pages/pageHome/components/desktop/apps/<appName>/`, registered in `Desktop.apps.tsx`. Apps are imported with the `@apps` alias.
 
-Adding an app takes 4 steps. Example below: an app called `todo`.
+Adding an app takes 5 steps. Example below: an app called `todo`.
 
 ## 1. Create the app folder
 
@@ -122,6 +122,16 @@ Heavy apps (big dependencies, models, 3D) are lazy-loaded; the desktop shows a l
 ```tsx
 const Todo = lazy(() => import("@apps/todo/Todo").then((module) => ({ default: module.Todo })));
 ```
+
+## 5. Increase the minor version
+
+In `apps/host/package.json` add 1 to the minor number and set the patch number to 0:
+
+```
+1.6.13 → 1.7.0
+```
+
+Do this once per new app, on the app's branch. Changes to an existing app don't need it. The release script adds 1 to the patch number, so `1.7.0` is released as `1.7.1`.
 
 ## Check
 
