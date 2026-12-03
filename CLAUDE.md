@@ -26,6 +26,8 @@ Follow the `code-conventions` skill when writing or editing code.
 ## Rules
 
 - Never edit `dist/` folders — they are build output committed by the release script
-- Never run `npm run release` or `deploy` scripts — they commit, tag and push
+- Run `npm run release` only when the user explicitly asks — it commits, tags and pushes
+- Never run `deploy` scripts
+- Follow the `git-branches` skill for every change
 - Dev certificates (`*.pem`) are committed on purpose
 - PR titles must match `PR-<number>: <title>`
