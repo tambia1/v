@@ -123,7 +123,6 @@ export const translation: Home = {
 		opponent: "Opponent",
 		random: "Random opponent",
 		play: "Play",
-		help: "Joystick: move, up to jump, down to crouch, away from the opponent to block. Attack while moving forward or backward for other punches and kicks.",
 		leftPunch: "Left punch",
 		rightPunch: "Right punch",
 		leftKick: "Left kick",

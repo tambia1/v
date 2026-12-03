@@ -123,7 +123,6 @@ export const translation: Home = {
 		opponent: "Vastustaja",
 		random: "Satunnainen",
 		play: "Pelaa",
-		help: "Ohjain: liiku, ylös hyppää, alas kyykkää, poispäin vastustajasta torjuu. Hyökkää eteen- tai taaksepäin liikkuessa, niin saat muita lyöntejä ja potkuja.",
 		leftPunch: "Vasen lyönti",
 		rightPunch: "Oikea lyönti",
 		leftKick: "Vasen potku",

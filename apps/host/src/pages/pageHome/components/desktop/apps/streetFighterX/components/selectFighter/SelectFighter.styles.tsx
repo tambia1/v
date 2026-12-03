@@ -104,6 +104,7 @@ export const FighterName = styled.span`
 export const Footer = styled.div`
 	display: flex;
 	align-items: center;
+	justify-content: flex-end;
 	gap: ${(props) => props.theme.size.size100};
 	width: 100%;
 	max-width: 100rem;
@@ -111,9 +112,4 @@ export const Footer = styled.div`
 	& button {
 		width: auto;
 	}
-`;
-
-export const Help = styled.div`
-	flex: 1;
-	font-size: ${(props) => props.theme.font.font300.size};
 `;

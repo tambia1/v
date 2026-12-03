@@ -56,9 +56,6 @@ export const SelectFighter = ({ player, opponent, onSelectPlayer, onSelectOppone
 			</S.Sides>
 
 			<S.Footer>
-				<S.Help>
-					<T>{lang.streetFighterX.help}</T>
-				</S.Help>
 				<Button onClick={handleRandom}>
 					<T>{lang.streetFighterX.random}</T>
 				</Button>
