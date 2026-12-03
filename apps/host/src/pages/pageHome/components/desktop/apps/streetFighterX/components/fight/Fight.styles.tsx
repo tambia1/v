@@ -4,7 +4,7 @@ import styled from "@emotion/styled";
 import background from "../../assets/background.webp";
 import type { AttackButton } from "../../game/Game.types";
 
-const COLOR_LIFE = "#22c55e";
+const COLOR_LIFE = "#84e01e";
 const COLOR_DAMAGE = "#dc2626";
 
 export const Fight = styled.div`
@@ -115,6 +115,7 @@ export const Message = styled.div`
 	font-size: ${(props) => props.theme.size.size400};
 	font-weight: bold;
 	font-style: italic;
+	border-radius: ${(props) => props.theme.size.size100};
 	white-space: nowrap;
 	pointer-events: none;
 
