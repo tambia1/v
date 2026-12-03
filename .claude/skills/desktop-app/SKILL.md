@@ -21,6 +21,8 @@ desktop/apps/todo/
 
 Follow the `structure` and `components-structure` skills for everything inside.
 
+Before writing UI or helpers, check the `components-catalog` and `utils-catalog` skills. For a game, follow the `games` skill.
+
 `Todo.tsx` — the root fills the screen and wraps the content in a `Navigator`, which gives the app a title bar and page navigation:
 
 ```tsx
