@@ -4,7 +4,7 @@ import { T } from "@src/locales/T";
 import { useEffect, useRef, useState } from "react";
 
 import { Game } from "../../game/Game";
-import type { FighterData, GameInfo } from "../../game/Game.types";
+import type { AttackButton, FighterData, GameInfo } from "../../game/Game.types";
 import { MAX_HEALTH } from "../../game/Game.utils";
 import { Joystick } from "../joystick/Joystick";
 import * as S from "./Fight.styles";
@@ -16,6 +16,8 @@ type Props = {
 	onExit: () => void;
 };
 
+const BUTTONS: AttackButton[] = ["leftPunch", "rightPunch", "leftKick", "rightKick"];
+
 export const Fight = ({ player, opponent, isRotated, onExit }: Props) => {
 	const refBoard = useRef<HTMLDivElement>(null);
 	const refGame = useRef<Game | null>(null);
@@ -26,7 +28,7 @@ export const Fight = ({ player, opponent, isRotated, onExit }: Props) => {
 			return;
 		}
 
-		const rival = player === opponent ? { ...opponent, outfit: opponent.trim, trim: opponent.outfit } : opponent;
+		const rival = player === opponent ? { ...opponent, outfit: opponent.trim, trim: opponent.outfit, isAlt: true } : opponent;
 		const game = new Game({ board: refBoard.current, fighters: [player, rival], onChange: setInfo });
 		refGame.current = game;
 		game.start();
@@ -91,12 +93,11 @@ export const Fight = ({ player, opponent, isRotated, onExit }: Props) => {
 						<Joystick isRotated={isRotated} onChange={(direction) => refGame.current?.setDirection(direction)} />
 					</S.Move>
 					<S.Attacks>
-						<S.Attack type="button" $attack="punch" onPointerDown={() => refGame.current?.press("punch")}>
-							<T>{lang.streetFighterX.punch}</T>
-						</S.Attack>
-						<S.Attack type="button" $attack="kick" onPointerDown={() => refGame.current?.press("kick")}>
-							<T>{lang.streetFighterX.kick}</T>
-						</S.Attack>
+						{BUTTONS.map((button) => (
+							<S.Attack key={button} type="button" $button={button} onPointerDown={() => refGame.current?.press(button)}>
+								<T>{lang.streetFighterX[button]}</T>
+							</S.Attack>
+						))}
 					</S.Attacks>
 				</>
 			)}

@@ -124,8 +124,10 @@ export type Home = {
 		random: string;
 		play: string;
 		help: string;
-		punch: string;
-		kick: string;
+		leftPunch: string;
+		rightPunch: string;
+		leftKick: string;
+		rightKick: string;
 		round: string;
 		fight: string;
 		ko: string;

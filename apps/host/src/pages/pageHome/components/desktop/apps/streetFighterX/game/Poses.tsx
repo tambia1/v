@@ -58,7 +58,7 @@ export const POSES = {
 } satisfies Record<string, Pose>;
 
 const ATTACK_POSES: Record<AttackName, { windup: Pose; strike: Pose; rest: Pose }> = {
-	standPunch: {
+	rightPunch: {
 		windup: { ...STAND, torso: 180, armFrontUpper: -30, armFrontLower: 100 },
 		strike: {
 			...STAND,
@@ -73,7 +73,7 @@ const ATTACK_POSES: Record<AttackName, { windup: Pose; strike: Pose; rest: Pose 
 		},
 		rest: STAND,
 	},
-	standKick: {
+	rightKick: {
 		windup: { ...STAND, torso: 186, legFrontUpper: 95, legFrontLower: -20 },
 		strike: {
 			...STAND,
@@ -86,6 +86,66 @@ const ATTACK_POSES: Record<AttackName, { windup: Pose; strike: Pose; rest: Pose 
 			legBackUpper: -4,
 			legBackLower: -10,
 		},
+		rest: STAND,
+	},
+	leftPunch: {
+		windup: { ...STAND, armBackUpper: -10, armBackLower: 110 },
+		strike: { ...STAND, torso: 166, armBackUpper: 86, armBackLower: 90, legFrontUpper: 34 },
+		rest: STAND,
+	},
+	leftKick: {
+		windup: { ...STAND, torso: 182, legBackUpper: 85, legBackLower: -20 },
+		strike: { ...STAND, torso: 194, legBackUpper: 88, legBackLower: 84, legFrontUpper: -2, legFrontLower: -10 },
+		rest: STAND,
+	},
+	chinPunch: {
+		windup: { ...CROUCH, torso: 156, armFrontUpper: -35, armFrontLower: 50 },
+		strike: { ...STAND, torso: 186, armFrontUpper: 120, armFrontLower: 172, armBackUpper: -20, armBackLower: 50, legBackUpper: -20, legBackLower: -30 },
+		rest: STAND,
+	},
+	leapPunch: {
+		windup: { ...CROUCH, armBackUpper: -20, armBackLower: 110 },
+		strike: { ...STAND, torso: 150, armBackUpper: 86, armBackLower: 86, legFrontUpper: 50, legFrontLower: -15, legBackUpper: -55, legBackLower: -70 },
+		rest: STAND,
+	},
+	elbowPunch: {
+		windup: { ...STAND, torso: 184, armFrontUpper: -40, armFrontLower: 90 },
+		strike: { ...STAND, torso: 156, armFrontUpper: 95, armFrontLower: 255, legFrontUpper: 42, legBackUpper: -30, legBackLower: -46 },
+		rest: STAND,
+	},
+	spinPunch: {
+		windup: { ...STAND, torso: 190, armFrontUpper: -80, armFrontLower: -60, armBackUpper: -60, armBackLower: -40 },
+		strike: { ...STAND, torso: 178, armBackUpper: 92, armBackLower: 94, armFrontUpper: -70, armFrontLower: -50 },
+		rest: STAND,
+	},
+	lowKick: {
+		windup: { ...STAND, legFrontUpper: -30, legFrontLower: -70 },
+		strike: { ...STAND, torso: 190, legFrontUpper: 62, legFrontLower: 58, legBackUpper: -2, legBackLower: -12 },
+		rest: STAND,
+	},
+	sideKick: {
+		windup: { ...STAND, torso: 190, legFrontUpper: 100, legFrontLower: 0 },
+		strike: {
+			...STAND,
+			torso: 222,
+			armFrontUpper: 20,
+			armBackUpper: -40,
+			armBackLower: 20,
+			legFrontUpper: 92,
+			legFrontLower: 92,
+			legBackUpper: -2,
+			legBackLower: -6,
+		},
+		rest: STAND,
+	},
+	axeKick: {
+		windup: { ...STAND, torso: 200, legFrontUpper: 155, legFrontLower: 158, legBackUpper: 0, legBackLower: -5 },
+		strike: { ...STAND, torso: 176, legFrontUpper: 92, legFrontLower: 84, legBackUpper: -5, legBackLower: -15 },
+		rest: STAND,
+	},
+	roundKick: {
+		windup: { ...STAND, torso: 188, legFrontUpper: 60, legFrontLower: -50 },
+		strike: { ...STAND, torso: 214, armFrontUpper: -40, armFrontLower: 0, legFrontUpper: 118, legFrontLower: 116, legBackUpper: 0, legBackLower: -6 },
 		rest: STAND,
 	},
 	crouchPunch: {
@@ -119,7 +179,7 @@ const getWalkPose = (fighter: Fighter): Pose => {
 export const getTargetPose = (fighter: Fighter, startup: number, active: number): Pose => {
 	switch (fighter.action) {
 		case "attack": {
-			const { windup, strike, rest } = ATTACK_POSES[fighter.attack ?? "standPunch"];
+			const { windup, strike, rest } = ATTACK_POSES[fighter.attack ?? "rightPunch"];
 
 			if (fighter.actionTime < startup * 0.6) {
 				return windup;

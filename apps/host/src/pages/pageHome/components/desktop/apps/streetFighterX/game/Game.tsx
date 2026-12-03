@@ -2,8 +2,19 @@ import { GameEngine } from "@src/utils/GameEngine";
 import { getRandomNumber } from "@src/utils/Random";
 
 import type { AttackButton, Direction, Fighter, FighterData, GameInfo, GameStatus, Spark } from "./Game.types";
-import { ATTACKS, clamp, createFighter, getAttackName, getCpuDecision, getRoundWinner, isBlocking, isFree, isHitting, isOnGround } from "./Game.utils";
-import { PixelSprites } from "./pixel/PixelSprites";
+import {
+	ATTACKS,
+	clamp,
+	createFighter,
+	getAttackName,
+	getCpuDecision,
+	getRoundWinner,
+	isBlocking,
+	isFree,
+	isGuarding,
+	isHitting,
+	isOnGround,
+} from "./Game.utils";
 import { blendPose, getTargetPose } from "./Poses";
 import { SPARK_TIME, Sprites } from "./Sprites";
 
@@ -17,9 +28,9 @@ const HEIGHT = 360;
 const MIN_WIDTH = 560;
 const MAX_WIDTH = 960;
 const GROUND = 318;
-const WALL = 36;
+const WALL = 60;
 const START_DISTANCE = 110;
-const BODY_DISTANCE = 44;
+const BODY_DISTANCE = 62;
 const BODY_CLEARANCE = 90;
 
 const JUMP_SPEED = 700;
@@ -46,7 +57,7 @@ const KEYS: Record<string, [Direction["x"], Direction["y"]]> = {
 	KeyS: [0, 1],
 };
 
-const KEYS_ATTACK: Record<string, AttackButton> = { KeyJ: "punch", KeyK: "kick" };
+const KEYS_ATTACK: Record<string, AttackButton> = { KeyU: "leftPunch", KeyI: "rightPunch", KeyJ: "leftKick", KeyK: "rightKick" };
 
 export class Game {
 	private board: HTMLDivElement;
@@ -90,8 +101,6 @@ export class Game {
 				this.draw(ctx);
 			},
 		});
-
-		fighters.filter((fighter) => fighter.art === "karate").forEach((fighter) => PixelSprites.prepare(fighter));
 
 		this.resize();
 		this.resizeObserver = new ResizeObserver(() => this.resize());
@@ -342,7 +351,9 @@ export class Game {
 		}
 
 		if (isOnGround(fighter)) {
-			if (fighter.action !== "walk") {
+			if (this.isAdvancing(fighter)) {
+				fighter.vx = fighter.facing * ATTACKS[fighter.attack ?? "rightPunch"].advance;
+			} else if (fighter.action !== "walk") {
 				fighter.vx *= Math.exp(-FRICTION * seconds);
 			}
 		} else {
@@ -356,10 +367,20 @@ export class Game {
 
 		fighter.x = clamp(fighter.x + fighter.vx * seconds, WALL, this.width - WALL);
 
-		const attack = ATTACKS[fighter.attack ?? "standPunch"];
+		const attack = ATTACKS[fighter.attack ?? "rightPunch"];
 		const speed = fighter.action === "attack" ? 38 : 16;
 
 		fighter.pose = blendPose(fighter.pose, getTargetPose(fighter, attack.startup, attack.active), 1 - Math.exp(-speed * seconds));
+	}
+
+	private isAdvancing({ action, actionTime, attack, hasHit }: Fighter) {
+		if (action !== "attack" || !attack || hasHit) {
+			return false;
+		}
+
+		const { startup, active, advance } = ATTACKS[attack];
+
+		return advance > 0 && actionTime < startup + active;
 	}
 
 	private finishAction(fighter: Fighter) {
@@ -399,6 +420,10 @@ export class Game {
 
 		if (fighter.button) {
 			this.startAttack(fighter, fighter.button);
+		} else if (isGuarding(fighter, rival)) {
+			fighter.vx = 0;
+			fighter.stun = 0;
+			this.setAction(fighter, "block");
 		} else if (y === -1) {
 			fighter.vx = x * fighter.data.speed * 1.2;
 			fighter.vy = JUMP_SPEED;

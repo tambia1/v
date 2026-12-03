@@ -2,6 +2,7 @@ import { css } from "@emotion/react";
 import styled from "@emotion/styled";
 
 import background from "../../assets/background.webp";
+import type { AttackButton } from "../../game/Game.types";
 
 export const Fight = styled.div`
 	position: relative;
@@ -156,14 +157,14 @@ export const Attacks = styled.div`
 	position: absolute;
 	right: ${(props) => props.theme.size.size200};
 	bottom: ${(props) => props.theme.size.size200};
-	display: flex;
-	align-items: flex-end;
-	gap: ${(props) => props.theme.size.size150};
+	display: grid;
+	grid-template-columns: auto auto;
+	gap: ${(props) => props.theme.size.size100};
 `;
 
-export const Attack = styled.button<{ $attack: "punch" | "kick" }>`
-	width: ${(props) => props.theme.size.size600};
-	height: ${(props) => props.theme.size.size600};
+export const Attack = styled.button<{ $button: AttackButton }>`
+	width: 7rem;
+	height: 7rem;
 	padding: 0;
 	font: inherit;
 	font-weight: bold;
@@ -174,13 +175,7 @@ export const Attack = styled.button<{ $attack: "punch" | "kick" }>`
 
 	color: ${(props) => props.theme.color.primary900};
 	border: 2px solid ${(props) => props.theme.color.primary900}88;
-	background-color: ${(props) => (props.$attack === "punch" ? props.theme.color.info400 : props.theme.color.danger400)}aa;
-
-	${(props) =>
-		props.$attack === "punch" &&
-		css`
-			margin-bottom: ${props.theme.size.size300};
-		`}
+	background-color: ${(props) => (props.$button === "leftPunch" || props.$button === "rightPunch" ? props.theme.color.info400 : props.theme.color.danger400)}aa;
 
 	&:active {
 		transform: scale(0.92);

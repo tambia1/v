@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { FIGHTERS } from "./Fighters.data";
 import type { AttackName } from "./Game.types";
-import { ATTACKS, createFighter, getAttackName, getCpuDecision, getRoundWinner, isBlocking, isHitting } from "./Game.utils";
+import { ATTACKS, createFighter, getAttackName, getCpuDecision, getRoundWinner, isBlocking, isGuarding, isHitting } from "./Game.utils";
 
 const createFight = (distance: number, attack: AttackName) => {
 	const attacker = createFighter(FIGHTERS[0], 100, 1);
@@ -18,44 +18,44 @@ const createFight = (distance: number, attack: AttackName) => {
 describe("StreetFighterX", () => {
 	describe("isHitting", () => {
 		it("should hit only in range", () => {
-			const near = createFight(60, "standPunch");
-			const far = createFight(200, "standPunch");
+			const near = createFight(60, "rightPunch");
+			const far = createFight(200, "rightPunch");
 
 			expect(isHitting(near.attacker, near.defender)).toBe(true);
 			expect(isHitting(far.attacker, far.defender)).toBe(false);
 		});
 
 		it("should not hit during startup or twice with the same attack", () => {
-			const { attacker, defender } = createFight(60, "standKick");
+			const { attacker, defender } = createFight(60, "rightKick");
 
 			attacker.actionTime = 0;
 			expect(isHitting(attacker, defender)).toBe(false);
 
-			attacker.actionTime = ATTACKS.standKick.startup;
+			attacker.actionTime = ATTACKS.rightKick.startup;
 			attacker.hasHit = true;
 			expect(isHitting(attacker, defender)).toBe(false);
 		});
 
-		it("should miss a crouching fighter with a standing punch and a jumping one with a low kick", () => {
-			const punch = createFight(60, "standPunch");
+		it("should miss a crouching fighter with a round kick and a jumping one with a low kick", () => {
+			const round = createFight(60, "roundKick");
 			const kick = createFight(60, "crouchKick");
 
-			punch.defender.isCrouching = true;
+			round.defender.isCrouching = true;
 			kick.defender.y = 80;
 
-			expect(isHitting(punch.attacker, punch.defender)).toBe(false);
+			expect(isHitting(round.attacker, round.defender)).toBe(false);
 			expect(isHitting(kick.attacker, kick.defender)).toBe(false);
 		});
 	});
 
 	describe("isBlocking", () => {
 		it("should block only when holding away from the attacker", () => {
-			const { defender } = createFight(60, "standPunch");
+			const { defender } = createFight(60, "rightPunch");
 
-			expect(isBlocking(defender, ATTACKS.standPunch)).toBe(false);
+			expect(isBlocking(defender, ATTACKS.rightPunch)).toBe(false);
 
 			defender.direction = { x: 1, y: 0 };
-			expect(isBlocking(defender, ATTACKS.standPunch)).toBe(true);
+			expect(isBlocking(defender, ATTACKS.rightPunch)).toBe(true);
 		});
 
 		it("should block low attacks crouching and jump attacks standing", () => {
@@ -71,17 +71,52 @@ describe("StreetFighterX", () => {
 		});
 	});
 
+	describe("isGuarding", () => {
+		it("should raise the guard only when holding back from a near attack", () => {
+			const near = createFight(90, "rightPunch");
+			const far = createFight(300, "rightPunch");
+
+			expect(isGuarding(near.defender, near.attacker)).toBe(false);
+
+			near.defender.direction = { x: 1, y: 0 };
+			far.defender.direction = { x: 1, y: 0 };
+			expect(isGuarding(near.defender, near.attacker)).toBe(true);
+			expect(isGuarding(far.defender, far.attacker)).toBe(false);
+
+			near.attacker.action = "stand";
+			expect(isGuarding(near.defender, near.attacker)).toBe(false);
+		});
+	});
+
 	describe("getAttackName", () => {
 		it("should depend on the position of the fighter", () => {
 			const fighter = createFighter(FIGHTERS[0], 100, 1);
 
-			expect(getAttackName(fighter, "punch")).toBe("standPunch");
+			expect(getAttackName(fighter, "leftPunch")).toBe("leftPunch");
 
 			fighter.direction = { x: 0, y: 1 };
-			expect(getAttackName(fighter, "kick")).toBe("crouchKick");
+			expect(getAttackName(fighter, "rightKick")).toBe("crouchKick");
 
 			fighter.y = 50;
-			expect(getAttackName(fighter, "kick")).toBe("jumpKick");
+			expect(getAttackName(fighter, "rightKick")).toBe("jumpKick");
+		});
+
+		it("should depend on moving forward or backward, on both sides", () => {
+			for (const facing of [1, -1] as const) {
+				const fighter = createFighter(FIGHTERS[0], 100, facing);
+
+				fighter.direction = { x: facing, y: 0 };
+				expect(getAttackName(fighter, "rightKick")).toBe("lowKick");
+				expect(getAttackName(fighter, "leftKick")).toBe("sideKick");
+				expect(getAttackName(fighter, "rightPunch")).toBe("chinPunch");
+				expect(getAttackName(fighter, "leftPunch")).toBe("leapPunch");
+
+				fighter.direction = { x: facing === 1 ? -1 : 1, y: 0 };
+				expect(getAttackName(fighter, "rightKick")).toBe("axeKick");
+				expect(getAttackName(fighter, "leftKick")).toBe("roundKick");
+				expect(getAttackName(fighter, "rightPunch")).toBe("elbowPunch");
+				expect(getAttackName(fighter, "leftPunch")).toBe("spinPunch");
+			}
 		});
 	});
 

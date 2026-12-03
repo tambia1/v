@@ -9,7 +9,8 @@ export type FighterData = {
 	hasBeard: boolean;
 	outfit: string;
 	trim: string;
-	art?: "karate";
+	hasSheet?: boolean;
+	isAlt?: boolean;
 	build: number;
 	speed: number;
 	power: number;
@@ -17,9 +18,22 @@ export type FighterData = {
 
 export type Direction = { x: -1 | 0 | 1; y: -1 | 0 | 1 };
 
-export type AttackButton = "punch" | "kick";
+export type AttackButton = "leftPunch" | "rightPunch" | "leftKick" | "rightKick";
 
-export type AttackName = "standPunch" | "standKick" | "crouchPunch" | "crouchKick" | "jumpPunch" | "jumpKick";
+export type AttackName =
+	| AttackButton
+	| "chinPunch"
+	| "leapPunch"
+	| "elbowPunch"
+	| "spinPunch"
+	| "lowKick"
+	| "sideKick"
+	| "axeKick"
+	| "roundKick"
+	| "crouchPunch"
+	| "crouchKick"
+	| "jumpPunch"
+	| "jumpKick";
 
 export type Attack = {
 	startup: number;
@@ -32,6 +46,7 @@ export type Attack = {
 	stun: number;
 	push: number;
 	isKnockdown: boolean;
+	advance: number;
 };
 
 export type FighterAction = "stand" | "walk" | "crouch" | "jump" | "attack" | "hit" | "block" | "down" | "win";

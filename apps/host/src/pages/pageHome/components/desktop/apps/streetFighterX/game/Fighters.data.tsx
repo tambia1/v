@@ -10,7 +10,7 @@ export const FIGHTERS: FighterData[] = [
 		hasBeard: false,
 		outfit: "#3f4a7a",
 		trim: "#ff8a2a",
-		art: "karate",
+		hasSheet: true,
 		build: 1,
 		speed: 175,
 		power: 1,
