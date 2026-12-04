@@ -72,7 +72,7 @@ export const Fight = ({ player, opponent, isRotated, onExit }: Props) => {
 					<Modal.Box.Root>
 						<Modal.Box.Content
 							title={
-								<>
+								<S.MessageText>
 									{info.status === "round" && (
 										<>
 											<T>{lang.streetFighterX.round}</T> {info.round}
@@ -81,7 +81,7 @@ export const Fight = ({ player, opponent, isRotated, onExit }: Props) => {
 									{info.status === "ready" && <T>{lang.streetFighterX.fight}</T>}
 									{info.status === "ko" && <T>{lang.streetFighterX.ko}</T>}
 									{info.status === "timeUp" && <T>{lang.streetFighterX.timeUp}</T>}
-								</>
+								</S.MessageText>
 							}
 						/>
 					</Modal.Box.Root>

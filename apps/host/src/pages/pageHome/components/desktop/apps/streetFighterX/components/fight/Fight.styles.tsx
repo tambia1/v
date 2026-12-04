@@ -113,6 +113,12 @@ export const Message = styled.div`
 	pointer-events: none;
 `;
 
+export const MessageText = styled.span`
+	font-size: ${(props) => props.theme.size.size400};
+	font-weight: bold;
+	white-space: nowrap;
+`;
+
 export const Menu = styled.div`
 	position: absolute;
 	top: 50%;
