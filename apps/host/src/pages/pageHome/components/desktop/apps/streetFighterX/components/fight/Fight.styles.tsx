@@ -107,7 +107,7 @@ export const Time = styled.div`
 
 export const Message = styled.div`
 	position: absolute;
-	top: 40%;
+	top: 34%;
 	left: 50%;
 	transform: translate(-50%, -50%);
 	pointer-events: none;
