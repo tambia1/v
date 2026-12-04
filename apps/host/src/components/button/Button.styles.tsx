@@ -174,7 +174,7 @@ export const Button = styled.button<{ $variant: Variant; $width: keyof Theme["si
 			background-color: transparent;
 			border-color: transparent;
 
-			border-width: 0.2rem;
+			border-width: 1px;
 			border-style: solid;
 			box-sizing: border-box;
 
