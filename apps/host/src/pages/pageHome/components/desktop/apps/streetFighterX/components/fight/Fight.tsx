@@ -8,6 +8,7 @@ import type { AttackButton, FighterData, GameInfo } from "../../game/Game.types"
 import { MAX_HEALTH } from "../../game/Game.utils";
 import { Joystick } from "../joystick/Joystick";
 import * as S from "./Fight.styles";
+import { getRandomBackground } from "./Fight.utils";
 
 type Props = {
 	player: FighterData;
@@ -21,6 +22,7 @@ const BUTTONS: AttackButton[] = ["leftPunch", "rightPunch", "leftKick", "rightKi
 export const Fight = ({ player, opponent, isRotated, onExit }: Props) => {
 	const refBoard = useRef<HTMLDivElement>(null);
 	const refGame = useRef<Game | null>(null);
+	const [background, setBackground] = useState(() => getRandomBackground());
 	const [info, setInfo] = useState<GameInfo>({ status: "round", round: 1, time: 0, health: [MAX_HEALTH, MAX_HEALTH], wins: [0, 0] });
 
 	useEffect(() => {
@@ -35,9 +37,14 @@ export const Fight = ({ player, opponent, isRotated, onExit }: Props) => {
 		return () => game.stop();
 	}, [player, opponent]);
 
+	const handleRematch = () => {
+		setBackground(getRandomBackground(background));
+		refGame.current?.restart();
+	};
+
 	return (
 		<S.Fight>
-			<S.Board ref={refBoard} />
+			<S.Board ref={refBoard} $background={background} />
 
 			<S.Hud>
 				<S.Side $isOpponent={false}>
@@ -78,7 +85,7 @@ export const Fight = ({ player, opponent, isRotated, onExit }: Props) => {
 						<T>{info.wins[0] > info.wins[1] ? lang.streetFighterX.win : lang.streetFighterX.lose}</T>
 					</S.MenuTitle>
 					<S.MenuButtons>
-						<Button onClick={() => refGame.current?.restart()}>
+						<Button onClick={handleRematch}>
 							<T>{lang.streetFighterX.rematch}</T>
 						</Button>
 						<Button onClick={onExit}>

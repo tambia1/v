@@ -1,7 +1,6 @@
 import { css } from "@emotion/react";
 import styled from "@emotion/styled";
 
-import background from "../../assets/background.webp";
 import type { AttackButton } from "../../game/Game.types";
 
 const COLOR_LIFE = "#84e01e";
@@ -14,7 +13,7 @@ export const Fight = styled.div`
 	overflow: hidden;
 `;
 
-export const Board = styled.div`
+export const Board = styled.div<{ $background: string }>`
 	position: absolute;
 	inset: 0;
 	display: flex;
@@ -23,7 +22,7 @@ export const Board = styled.div`
 
 	& canvas {
 		display: block;
-		background-image: url(${background});
+		background-image: url(${(props) => props.$background});
 		background-position: center;
 		background-size: auto 100%;
 	}
