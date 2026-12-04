@@ -110,16 +110,7 @@ export const Message = styled.div`
 	top: 40%;
 	left: 50%;
 	transform: translate(-50%, -50%);
-	padding: ${(props) => props.theme.size.size100} ${(props) => props.theme.size.size300};
-	font-size: ${(props) => props.theme.size.size400};
-	font-weight: bold;
-	font-style: italic;
-	border-radius: ${(props) => props.theme.size.size100};
-	white-space: nowrap;
 	pointer-events: none;
-
-	color: ${(props) => props.theme.color.secondary500};
-	background-color: ${(props) => props.theme.color.primary100}cc;
 `;
 
 export const Menu = styled.div`

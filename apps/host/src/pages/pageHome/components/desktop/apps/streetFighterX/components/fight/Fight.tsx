@@ -1,4 +1,5 @@
 import { Button } from "@src/components/button/Button";
+import { Modal } from "@src/components/modal/Modal";
 import { lang } from "@src/locales/i18n";
 import { T } from "@src/locales/T";
 import { useEffect, useRef, useState } from "react";
@@ -68,14 +69,22 @@ export const Fight = ({ player, opponent, isRotated, onExit }: Props) => {
 
 			{info.status !== "fight" && info.status !== "over" && (
 				<S.Message>
-					{info.status === "round" && (
-						<>
-							<T>{lang.streetFighterX.round}</T> {info.round}
-						</>
-					)}
-					{info.status === "ready" && <T>{lang.streetFighterX.fight}</T>}
-					{info.status === "ko" && <T>{lang.streetFighterX.ko}</T>}
-					{info.status === "timeUp" && <T>{lang.streetFighterX.timeUp}</T>}
+					<Modal.Box.Root>
+						<Modal.Box.Content
+							title={
+								<>
+									{info.status === "round" && (
+										<>
+											<T>{lang.streetFighterX.round}</T> {info.round}
+										</>
+									)}
+									{info.status === "ready" && <T>{lang.streetFighterX.fight}</T>}
+									{info.status === "ko" && <T>{lang.streetFighterX.ko}</T>}
+									{info.status === "timeUp" && <T>{lang.streetFighterX.timeUp}</T>}
+								</>
+							}
+						/>
+					</Modal.Box.Root>
 				</S.Message>
 			)}
 
