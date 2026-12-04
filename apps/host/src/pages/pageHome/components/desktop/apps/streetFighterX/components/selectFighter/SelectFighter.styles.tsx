@@ -55,7 +55,7 @@ export const Fighters = styled.div`
 	grid-template-columns: repeat(4, auto);
 	align-content: center;
 	justify-content: space-between;
-	gap: ${(props) => props.theme.size.size50};
+	gap: ${(props) => props.theme.size.size150} ${(props) => props.theme.size.size50};
 	min-height: 0;
 	container-type: size;
 `;
