@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import { FIGHTERS } from "./Fighters.data";
-import type { AttackName } from "./Game.types";
+import type { AttackName, CpuDecision, Level } from "./Game.types";
 import { ATTACKS, createFighter, getAttackName, getCpuDecision, getRoundWinner, isBlocking, isGuarding, isHitting } from "./Game.utils";
 
 const createFight = (distance: number, attack: AttackName) => {
@@ -132,10 +132,27 @@ describe("StreetFighterX", () => {
 		it("should approach from far and block an attack from near", () => {
 			const { attacker, defender } = createFight(300, "crouchKick");
 
-			expect(getCpuDecision(defender, attacker, 10).direction).toEqual({ x: -1, y: 0 });
+			expect(getCpuDecision(defender, attacker, 10, "normal").direction).toEqual({ x: -1, y: 0 });
 
 			defender.x = 160;
-			expect(getCpuDecision(defender, attacker, 10).direction).toEqual({ x: 1, y: 1 });
+			expect(getCpuDecision(defender, attacker, 10, "normal").direction).toEqual({ x: 1, y: 1 });
+		});
+
+		it("should block and attack more, and decide faster, on harder levels", () => {
+			const { attacker, defender } = createFight(60, "crouchKick");
+			const rolls = Array.from({ length: 100 }, (_, roll) => roll);
+			const count = (level: Level, isMatching: (decision: CpuDecision) => boolean) =>
+				rolls.filter((roll) => isMatching(getCpuDecision(defender, attacker, roll, level))).length;
+			const getBlocks = (level: Level) => count(level, ({ button, direction }) => !button && direction.y === 1);
+			const getAttacks = (level: Level) => count(level, ({ button }) => button !== null);
+
+			expect([getBlocks("easy"), getBlocks("normal"), getBlocks("hard")]).toEqual([15, 40, 70]);
+
+			attacker.action = "stand";
+			expect(getAttacks("easy")).toBeLessThan(getAttacks("normal"));
+			expect(getAttacks("normal")).toBeLessThan(getAttacks("hard"));
+			expect(getCpuDecision(defender, attacker, 99, "easy").time).toBeGreaterThan(getCpuDecision(defender, attacker, 99, "normal").time);
+			expect(getCpuDecision(defender, attacker, 99, "normal").time).toBeGreaterThan(getCpuDecision(defender, attacker, 99, "hard").time);
 		});
 	});
 });

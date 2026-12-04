@@ -1,22 +1,27 @@
 import { Button } from "@src/components/button/Button";
+import { Tab } from "@src/components/tab/Tab";
 import { lang } from "@src/locales/i18n";
 import { T } from "@src/locales/T";
 import { getRandomNumber } from "@src/utils/Random";
 
 import { FIGHTERS } from "../../game/Fighters.data";
-import type { FighterData } from "../../game/Game.types";
+import type { FighterData, Level } from "../../game/Game.types";
 import { Portrait } from "../portrait/Portrait";
 import * as S from "./SelectFighter.styles";
 
 type Props = {
 	player: FighterData | null;
 	opponent: FighterData | null;
+	level: Level;
 	onSelectPlayer: (fighter: FighterData) => void;
 	onSelectOpponent: (fighter: FighterData) => void;
+	onSelectLevel: (level: Level) => void;
 	onPlay: () => void;
 };
 
-export const SelectFighter = ({ player, opponent, onSelectPlayer, onSelectOpponent, onPlay }: Props) => {
+const LEVELS: Level[] = ["easy", "normal", "hard"];
+
+export const SelectFighter = ({ player, opponent, level, onSelectPlayer, onSelectOpponent, onSelectLevel, onPlay }: Props) => {
 	const handleRandom = () => {
 		const fighters = FIGHTERS.filter((fighter) => fighter !== player && fighter !== opponent);
 
@@ -56,6 +61,15 @@ export const SelectFighter = ({ player, opponent, onSelectPlayer, onSelectOppone
 			</S.Sides>
 
 			<S.Footer>
+				<S.Levels>
+					<Tab selectedTabIndex={LEVELS.indexOf(level)} onClickItem={(index) => onSelectLevel(LEVELS[index])}>
+						{LEVELS.map((item) => (
+							<Tab.Item key={item} value={item}>
+								<T>{lang.streetFighterX[item]}</T>
+							</Tab.Item>
+						))}
+					</Tab>
+				</S.Levels>
 				<Button onClick={handleRandom}>
 					<T>{lang.streetFighterX.random}</T>
 				</Button>

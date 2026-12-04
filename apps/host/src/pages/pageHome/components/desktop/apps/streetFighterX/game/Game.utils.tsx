@@ -1,4 +1,4 @@
-import type { Attack, AttackButton, AttackName, CpuDecision, Direction, Fighter, FighterData } from "./Game.types";
+import type { Attack, AttackButton, AttackName, CpuDecision, Direction, Fighter, FighterData, Level } from "./Game.types";
 
 export const MAX_HEALTH = 100;
 
@@ -150,6 +150,12 @@ export const ATTACKS: Record<AttackName, Attack> = {
 const FORWARD_ATTACKS: Record<AttackButton, AttackName> = { leftPunch: "leapPunch", rightPunch: "chinPunch", leftKick: "sideKick", rightKick: "lowKick" };
 const BACKWARD_ATTACKS: Record<AttackButton, AttackName> = { leftPunch: "spinPunch", rightPunch: "elbowPunch", leftKick: "roundKick", rightKick: "axeKick" };
 
+const LEVELS: Record<Level, { blockChance: number; attackRate: number; timeRate: number; isRetreating: boolean }> = {
+	easy: { blockChance: 15, attackRate: 0.6, timeRate: 1.7, isRetreating: false },
+	normal: { blockChance: 40, attackRate: 1, timeRate: 1, isRetreating: true },
+	hard: { blockChance: 70, attackRate: 1.5, timeRate: 0.6, isRetreating: true },
+};
+
 const CPU_ATTACKS: { limit: number; x: -1 | 0 | 1; y: 0 | 1; button: AttackButton }[] = [
 	{ limit: 8, x: 0, y: 0, button: "leftPunch" },
 	{ limit: 15, x: 0, y: 0, button: "rightPunch" },
@@ -259,7 +265,8 @@ export const getRoundWinner = (healthPlayer: number, healthOpponent: number) => 
 	return healthPlayer > healthOpponent ? 0 : 1;
 };
 
-export const getCpuDecision = (cpu: Fighter, rival: Fighter, roll: number): CpuDecision => {
+const chooseCpuDecision = (cpu: Fighter, rival: Fighter, roll: number, level: Level): CpuDecision => {
+	const { blockChance, attackRate, isRetreating } = LEVELS[level];
 	const distance = Math.abs(rival.x - cpu.x);
 	const forward = cpu.facing;
 	const back = -cpu.facing as Direction["x"];
@@ -268,7 +275,7 @@ export const getCpuDecision = (cpu: Fighter, rival: Fighter, roll: number): CpuD
 		return { direction: { x: forward, y: 0 }, button: distance < 110 ? "rightKick" : null, time: 150 };
 	}
 
-	if (rival.action === "attack" && rival.attack && distance < 130 && roll < 40) {
+	if (rival.action === "attack" && rival.attack && distance < 130 && roll < blockChance) {
 		return { direction: { x: back, y: ATTACKS[rival.attack].guard === "crouch" ? 1 : 0 }, button: null, time: 320 };
 	}
 
@@ -292,7 +299,7 @@ export const getCpuDecision = (cpu: Fighter, rival: Fighter, roll: number): CpuD
 		return { direction: { x: forward, y: 0 }, button: roll < 90 ? "leftKick" : "leftPunch", time: 480 };
 	}
 
-	const attack = CPU_ATTACKS.find(({ limit }) => roll < limit);
+	const attack = CPU_ATTACKS.find(({ limit }) => roll < limit * attackRate);
 
 	if (attack) {
 		const x = attack.x === 0 ? 0 : attack.x === 1 ? forward : back;
@@ -300,5 +307,11 @@ export const getCpuDecision = (cpu: Fighter, rival: Fighter, roll: number): CpuD
 		return { direction: { x, y: attack.y }, button: attack.button, time: 420 };
 	}
 
-	return { direction: { x: back, y: 0 }, button: null, time: 300 };
+	return { direction: { x: isRetreating ? back : 0, y: 0 }, button: null, time: 300 };
+};
+
+export const getCpuDecision = (cpu: Fighter, rival: Fighter, roll: number, level: Level): CpuDecision => {
+	const decision = chooseCpuDecision(cpu, rival, roll, level);
+
+	return { ...decision, time: decision.time * LEVELS[level].timeRate };
 };

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { Fight } from "./components/fight/Fight";
 import { SelectFighter } from "./components/selectFighter/SelectFighter";
-import type { FighterData } from "./game/Game.types";
+import type { FighterData, Level } from "./game/Game.types";
 import * as S from "./StreetFighterX.styles";
 
 export const StreetFighterX = () => {
@@ -11,6 +11,7 @@ export const StreetFighterX = () => {
 	const [isFighting, setIsFighting] = useState(false);
 	const [player, setPlayer] = useState<FighterData | null>(null);
 	const [opponent, setOpponent] = useState<FighterData | null>(null);
+	const [level, setLevel] = useState<Level>("normal");
 
 	useEffect(() => {
 		const root = refRoot.current;
@@ -29,9 +30,17 @@ export const StreetFighterX = () => {
 		<S.StreetFighterX ref={refRoot}>
 			<S.Stage $isRotated={isRotated}>
 				{isFighting && player && opponent ? (
-					<Fight player={player} opponent={opponent} isRotated={isRotated} onExit={() => setIsFighting(false)} />
+					<Fight player={player} opponent={opponent} level={level} isRotated={isRotated} onExit={() => setIsFighting(false)} />
 				) : (
-					<SelectFighter player={player} opponent={opponent} onSelectPlayer={setPlayer} onSelectOpponent={setOpponent} onPlay={() => setIsFighting(true)} />
+					<SelectFighter
+						player={player}
+						opponent={opponent}
+						level={level}
+						onSelectPlayer={setPlayer}
+						onSelectOpponent={setOpponent}
+						onSelectLevel={setLevel}
+						onPlay={() => setIsFighting(true)}
+					/>
 				)}
 			</S.Stage>
 		</S.StreetFighterX>

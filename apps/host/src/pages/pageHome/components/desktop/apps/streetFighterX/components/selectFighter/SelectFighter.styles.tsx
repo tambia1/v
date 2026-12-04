@@ -101,6 +101,10 @@ export const FighterName = styled.span`
 	white-space: nowrap;
 `;
 
+export const Levels = styled.div`
+	margin-right: auto;
+`;
+
 export const Footer = styled.div`
 	display: flex;
 	align-items: center;

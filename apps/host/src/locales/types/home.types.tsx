@@ -123,6 +123,9 @@ export type Home = {
 		opponent: string;
 		random: string;
 		play: string;
+		easy: string;
+		normal: string;
+		hard: string;
 		leftPunch: string;
 		rightPunch: string;
 		leftKick: string;

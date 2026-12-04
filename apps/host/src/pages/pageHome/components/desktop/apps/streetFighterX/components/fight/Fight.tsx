@@ -5,7 +5,7 @@ import { T } from "@src/locales/T";
 import { useEffect, useRef, useState } from "react";
 
 import { Game } from "../../game/Game";
-import type { AttackButton, FighterData, GameInfo } from "../../game/Game.types";
+import type { AttackButton, FighterData, GameInfo, Level } from "../../game/Game.types";
 import { MAX_HEALTH } from "../../game/Game.utils";
 import { Joystick } from "../joystick/Joystick";
 import * as S from "./Fight.styles";
@@ -14,13 +14,14 @@ import { getRandomBackground } from "./Fight.utils";
 type Props = {
 	player: FighterData;
 	opponent: FighterData;
+	level: Level;
 	isRotated: boolean;
 	onExit: () => void;
 };
 
 const BUTTONS: AttackButton[] = ["leftPunch", "rightPunch", "leftKick", "rightKick"];
 
-export const Fight = ({ player, opponent, isRotated, onExit }: Props) => {
+export const Fight = ({ player, opponent, level, isRotated, onExit }: Props) => {
 	const refBoard = useRef<HTMLDivElement>(null);
 	const refGame = useRef<Game | null>(null);
 	const [background, setBackground] = useState(() => getRandomBackground());
@@ -31,12 +32,12 @@ export const Fight = ({ player, opponent, isRotated, onExit }: Props) => {
 			return;
 		}
 
-		const game = new Game({ board: refBoard.current, fighters: [player, opponent], onChange: setInfo });
+		const game = new Game({ board: refBoard.current, fighters: [player, opponent], level, onChange: setInfo });
 		refGame.current = game;
 		game.start();
 
 		return () => game.stop();
-	}, [player, opponent]);
+	}, [player, opponent, level]);
 
 	const handleRematch = () => {
 		setBackground(getRandomBackground(background));

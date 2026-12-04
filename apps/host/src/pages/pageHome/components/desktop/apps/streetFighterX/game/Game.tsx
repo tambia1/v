@@ -2,7 +2,7 @@ import { GameEngine } from "@src/utils/GameEngine";
 import { UtilsImage } from "@src/utils/Image";
 import { getRandomNumber } from "@src/utils/Random";
 
-import type { AttackButton, Direction, Fighter, FighterData, GameInfo, GameStatus, Spark } from "./Game.types";
+import type { AttackButton, Direction, Fighter, FighterData, GameInfo, GameStatus, Level, Spark } from "./Game.types";
 import {
 	ATTACKS,
 	clamp,
@@ -21,6 +21,7 @@ import { SPARK_TIME, Sprites } from "./Sprites";
 type Props = {
 	board: HTMLDivElement;
 	fighters: [FighterData, FighterData];
+	level: Level;
 	onChange: (info: GameInfo) => void;
 };
 
@@ -62,6 +63,7 @@ const KEYS_ATTACK: Record<string, AttackButton> = { KeyU: "leftPunch", KeyI: "ri
 export class Game {
 	private board: HTMLDivElement;
 	private data: [FighterData, FighterData];
+	private level: Level;
 	private images: [HTMLImageElement, HTMLImageElement];
 	private onChange: (info: GameInfo) => void;
 
@@ -83,9 +85,10 @@ export class Game {
 	private opponent: Fighter;
 	private sparks: Spark[] = [];
 
-	constructor({ board, fighters, onChange }: Props) {
+	constructor({ board, fighters, level, onChange }: Props) {
 		this.board = board;
 		this.data = fighters;
+		this.level = level;
 		this.images = [UtilsImage.getImage(fighters[0].image), UtilsImage.getImage(fighters[1].image)];
 		this.onChange = onChange;
 		this.player = createFighter(fighters[0], 0, 1);
@@ -316,7 +319,7 @@ export class Game {
 			return;
 		}
 
-		const { direction, button, time } = getCpuDecision(this.opponent, this.player, getRandomNumber(0, 99));
+		const { direction, button, time } = getCpuDecision(this.opponent, this.player, getRandomNumber(0, 99), this.level);
 
 		this.opponent.direction = direction;
 		this.opponent.button = button;

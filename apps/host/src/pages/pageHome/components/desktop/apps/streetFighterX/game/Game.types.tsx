@@ -63,6 +63,8 @@ export type Fighter = {
 
 export type Spark = { x: number; y: number; time: number; isBlocked: boolean };
 
+export type Level = "easy" | "normal" | "hard";
+
 export type CpuDecision = { direction: Direction; button: AttackButton | null; time: number };
 
 export type GameStatus = "round" | "ready" | "fight" | "ko" | "timeUp" | "over";
