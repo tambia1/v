@@ -103,6 +103,10 @@ export const FighterName = styled.span`
 
 export const Levels = styled.div`
 	margin-right: auto;
+
+	& button {
+		width: ${(props) => props.theme.size.size600};
+	}
 `;
 
 export const Footer = styled.div`
@@ -113,7 +117,7 @@ export const Footer = styled.div`
 	width: 100%;
 	max-width: 100rem;
 
-	& button {
+	& > button {
 		width: auto;
 	}
 `;
