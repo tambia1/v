@@ -73,7 +73,7 @@ export const apps: App[][] = [
 		{ id: "calendar", roles: ["admin", "user", "guest"], title: <T>{lang.calendar.title}</T>, icon: "calendar", component: <Calendar /> },
 		{ id: "stocks", roles: ["admin", "user", "guest"], title: <T>{lang.stocks.title}</T>, icon: "stocks", component: <Stocks /> },
 		{ id: "chat", roles: ["admin", "user", "guest"], title: <T>{lang.chat.title}</T>, icon: "chat", component: <Chat /> },
-		{ id: "qrChat", roles: ["admin", "user", "guest"], title: <T>{lang.qrChat.title}</T>, icon: "test", component: <QrChat /> },
+		{ id: "qrChat", roles: ["admin", "user", "guest"], title: <T>{lang.qrChat.title}</T>, icon: "qrChat", component: <QrChat /> },
 		{ id: "store", roles: ["admin", "user", "guest"], title: <T>{lang.store.title}</T>, icon: "store", component: <Store /> },
 		{ id: "speed", roles: ["admin", "user", "guest"], title: <T>{lang.speed.title}</T>, icon: "speed", component: <Speed /> },
 		{ id: "board", roles: ["admin", "user", "guest"], title: <T>{lang.board.title}</T>, icon: "board", component: <Board /> },
