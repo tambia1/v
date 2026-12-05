@@ -55,6 +55,7 @@ Check here before writing a helper. Read the file for its full props. If a helpe
 | `Promises` | `Promises.sleep`       | Waiting in async code     |
 | `Files`    | `Files.downloadImages` | Preloading images         |
 | `Ip`       | `getPublicIPv6Address` | The user's public address |
+| `Offline`  | `Offline.register`     | Opening the app offline   |
 
 ## Which one
 

@@ -17,6 +17,7 @@ import nightVision from "./assets/nightVision.png";
 import ninja from "./assets/ninja.png";
 import notes from "./assets/notes.png";
 import photos from "./assets/photos.png";
+import qrChat from "./assets/qrChat.png";
 import redis from "./assets/redis.png";
 import settings from "./assets/settings.png";
 import shush from "./assets/shush.png";
@@ -53,6 +54,7 @@ export const appIcons = {
 	stocks,
 	chat,
 	chatBot,
+	qrChat,
 	spin,
 	test,
 	speed,
