@@ -15,6 +15,7 @@ import { Device } from "./utils/Device";
 
 const ENV = import.meta.env.VITE_ENV || "dev";
 const GOOGLE_AUTH = import.meta.env.VITE_GOOGLE_AUTH || "dev";
+const BASENAME = window.location.pathname.startsWith("/v/") ? "/v/" : "/v";
 
 export const App = () => {
 	const { i18n } = useTranslation();
@@ -29,7 +30,7 @@ export const App = () => {
 	return (
 		<GoogleOAuthProvider clientId={GOOGLE_AUTH}>
 			<I18nextProvider i18n={i18n}>
-				<BrowserRouter basename="/v">
+				<BrowserRouter basename={BASENAME}>
 					<QueryClientProvider client={queryClient}>
 						<Global styles={globalStyles} />
 						<ThemeProvider>
