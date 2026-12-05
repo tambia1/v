@@ -288,4 +288,30 @@ export type Home = {
 	testEdit: {
 		title: string;
 	};
+
+	qrChat: {
+		title: string;
+		subtitle: string;
+		yourName: string;
+		start: string;
+		connect: string;
+		holdPhones: string;
+		looking: string;
+		showReply: string;
+		cameraError: string;
+		tryAgain: string;
+		connectedTo: string;
+		connecting: string;
+		peopleInChat: string;
+		openChat: string;
+		connectAnother: string;
+		people: string;
+		empty: string;
+		message: string;
+		send: string;
+		you: string;
+		thisDevice: string;
+		direct: string;
+		relayed: string;
+	};
 };
