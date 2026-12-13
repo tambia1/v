@@ -16,10 +16,10 @@ describe("Sprites", () => {
 				const getIndex = (actionTime: number) => getFrame(createAction("attack", { attack: name, actionTime }), attack).index;
 
 				expect(getIndex(0)).toBe(0);
-				expect(getIndex(attack.startup - 1)).toBe(1);
-				expect(getIndex(attack.startup)).toBe(2);
-				expect(getIndex(attack.startup + attack.active - 1)).toBe(3);
-				expect(getIndex(attack.startup + attack.active + 1)).toBeGreaterThan(3);
+				expect(getIndex(attack.startup - 1)).toBe(0);
+				expect(getIndex(attack.startup)).toBe(1);
+				expect(getIndex(attack.startup + attack.active - 1)).toBe(1);
+				expect(getIndex(attack.startup + attack.active + 1)).toBe(2);
 			}
 		});
 

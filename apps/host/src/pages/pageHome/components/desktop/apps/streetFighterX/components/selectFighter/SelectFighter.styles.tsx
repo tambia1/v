@@ -52,12 +52,11 @@ export const Name = styled.span<{ $side: Side }>`
 export const Fighters = styled.div`
 	display: grid;
 	flex: 1;
-	grid-template-columns: repeat(4, auto);
-	align-content: center;
-	justify-content: space-between;
-	gap: ${(props) => props.theme.size.size150} ${(props) => props.theme.size.size50};
+	grid-template-columns: repeat(6, minmax(0, 1fr));
+	align-content: start;
+	gap: ${(props) => props.theme.size.size100} ${(props) => props.theme.size.size50};
 	min-height: 0;
-	container-type: size;
+	overflow-y: auto;
 `;
 
 export const Fighter = styled.button`
@@ -80,7 +79,7 @@ export const Fighter = styled.button`
 `;
 
 export const Picture = styled.div<{ $side: Side; $isSelected: boolean }>`
-	width: min(25cqw - ${(props) => props.theme.size.size50}, 50cqh - ${(props) => props.theme.size.size250});
+	width: 100%;
 	aspect-ratio: 1;
 	box-sizing: border-box;
 	overflow: hidden;
