@@ -108,5 +108,5 @@ export const FIGHTERS: FighterData[] = [
 	{ id: "takoda", name: "Takoda", image: takoda, speed: 185, power: 1.04 },
 	{ id: "winona", name: "Winona", image: winona, speed: 200, power: 0.93 },
 	{ id: "aslan", name: "Aslan", image: aslan, speed: 180, power: 1.04 },
-	{ id: "madina", name: "Madina", image: madina, speed: 195, power: 0.94 },
+	{ id: "madina", name: "Satanay", image: madina, speed: 195, power: 0.94 },
 ];
