@@ -89,7 +89,7 @@ Put any other text of the app under the same key (`lang.todo.xxx`).
 import todo from "./assets/todo.png";
 
 export const appIcons = {
-	...todo,
+	todo,
 } as const;
 ```
 

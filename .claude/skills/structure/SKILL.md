@@ -13,7 +13,7 @@ description: Folder layout and file naming in this repo (component folders, .sty
   - Hooks: `UseDebounce.tsx` exports `useDebounce`
   - Stores: `StoreChat.ts` exports `StoreChat`
 - Exceptions: locale files (`locales/en/home.tsx`, `locales/types/home.types.tsx`) and visual tests (`visuals/desktop.spec.tsx`) are lowercase
-- Use `.tsx` for source files
+- Use `.tsx` for source files; stores use `.ts`
 
 ## File suffixes
 
