@@ -42,8 +42,8 @@ export const SelectFighter = ({ player, opponent, level, onSelectPlayer, onSelec
 	};
 
 	const sides = [
-		{ id: "player", title: lang.streetFighterX.player, selected: player },
-		{ id: "opponent", title: lang.streetFighterX.opponent, selected: opponent },
+		{ id: "player", title: lang.streetFighterX.player },
+		{ id: "opponent", title: lang.streetFighterX.opponent },
 	] as const;
 
 	const getSide = (fighter: FighterData) => (fighter === player ? "player" : fighter === opponent ? "opponent" : null);
@@ -56,12 +56,9 @@ export const SelectFighter = ({ player, opponent, level, onSelectPlayer, onSelec
 
 			<S.Sides>
 				<Tab selectedTabIndex={SIDES.indexOf(side)} onClickItem={(index) => setSide(SIDES[index])}>
-					{sides.map(({ id, title, selected }) => (
+					{sides.map(({ id, title }) => (
 						<Tab.Item key={id} value={id}>
-							<S.SideLabel>
-								<T>{title}</T>
-								<S.Name $side={id}>{selected?.name}</S.Name>
-							</S.SideLabel>
+							<T>{title}</T>
 						</Tab.Item>
 					))}
 				</Tab>

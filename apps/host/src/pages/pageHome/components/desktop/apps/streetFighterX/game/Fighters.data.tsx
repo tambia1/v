@@ -1,4 +1,3 @@
-import amine from "../assets/fighters/amine.png";
 import ana from "../assets/fighters/ana.png";
 import antonio from "../assets/fighters/antonio.png";
 import aslan from "../assets/fighters/aslan.png";
@@ -39,6 +38,7 @@ import nour from "../assets/fighters/nour.png";
 import oyun from "../assets/fighters/oyun.png";
 import panik from "../assets/fighters/panik.png";
 import priya from "../assets/fighters/priya.png";
+import rachid from "../assets/fighters/rachid.png";
 import rahul from "../assets/fighters/rahul.png";
 import resi from "../assets/fighters/resi.png";
 import rosa from "../assets/fighters/rosa.png";
@@ -67,7 +67,7 @@ export const FIGHTERS: FighterData[] = [
 	{ id: "priya", name: "Priya", country: "india", image: priya, speed: 205, power: 0.9 },
 	{ id: "ivan", name: "Ivan", country: "russia", image: ivan, speed: 140, power: 1.25 },
 	{ id: "natasha", name: "Natasha", country: "russia", image: natasha, speed: 190, power: 0.96 },
-	{ id: "amine", name: "Amine", country: "morocco", image: amine, speed: 175, power: 1 },
+	{ id: "rachid", name: "Rachid", country: "morocco", image: rachid, speed: 175, power: 1 },
 	{ id: "salma", name: "Salma", country: "morocco", image: salma, speed: 195, power: 0.94 },
 	{ id: "wei", name: "Wei", country: "china", image: wei, speed: 195, power: 0.96 },
 	{ id: "fang", name: "Fang", country: "china", image: fang, speed: 205, power: 0.9 },

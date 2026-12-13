@@ -26,17 +26,6 @@ export const Sides = styled.div`
 	}
 `;
 
-export const SideLabel = styled.span`
-	display: flex;
-	gap: ${(props) => props.theme.size.size50};
-	white-space: nowrap;
-`;
-
-export const Name = styled.span<{ $side: Side }>`
-	font-weight: bold;
-	color: ${(props) => (props.$side === "player" ? props.theme.color.info500 : props.theme.color.danger500)};
-`;
-
 export const Fighters = styled.div`
 	display: grid;
 	flex: 1;
@@ -79,8 +68,8 @@ export const Picture = styled.div<{ $side: Side | null }>`
 	${(props) =>
 		props.$side &&
 		css`
-			border-color: ${props.$side === "player" ? props.theme.color.info500 : props.theme.color.danger500};
-			background-color: ${props.$side === "player" ? props.theme.color.info300 : props.theme.color.danger300};
+			border-color: ${props.$side === "player" ? props.theme.color.success500 : props.theme.color.danger500};
+			background-color: ${props.$side === "player" ? props.theme.color.success300 : props.theme.color.danger300};
 		`}
 `;
 
