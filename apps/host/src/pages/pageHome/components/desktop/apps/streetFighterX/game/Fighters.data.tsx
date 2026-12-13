@@ -1,6 +1,5 @@
 import ana from "../assets/fighters/ana.png";
 import antonio from "../assets/fighters/antonio.png";
-import aslan from "../assets/fighters/aslan.png";
 import baterdene from "../assets/fighters/baterdene.png";
 import carmen from "../assets/fighters/carmen.png";
 import eleni from "../assets/fighters/eleni.png";
@@ -32,6 +31,7 @@ import minh from "../assets/fighters/minh.png";
 import minji from "../assets/fighters/minji.png";
 import minjun from "../assets/fighters/minjun.png";
 import nanuq from "../assets/fighters/nanuq.png";
+import nart from "../assets/fighters/nart.png";
 import natasha from "../assets/fighters/natasha.png";
 import ngozi from "../assets/fighters/ngozi.png";
 import nour from "../assets/fighters/nour.png";
@@ -107,6 +107,6 @@ export const FIGHTERS: FighterData[] = [
 	{ id: "kirra", name: "Kirra", country: "aboriginal", image: kirra, speed: 200, power: 0.93 },
 	{ id: "takoda", name: "Takoda", country: "native", image: takoda, speed: 185, power: 1.04 },
 	{ id: "winona", name: "Winona", country: "native", image: winona, speed: 200, power: 0.93 },
-	{ id: "aslan", name: "Aslan", country: "adyghe", image: aslan, speed: 180, power: 1.04 },
+	{ id: "nart", name: "Nart", country: "adyghe", image: nart, speed: 180, power: 1.04 },
 	{ id: "satanay", name: "Satanay", country: "adyghe", image: satanay, speed: 195, power: 0.94 },
 ];
