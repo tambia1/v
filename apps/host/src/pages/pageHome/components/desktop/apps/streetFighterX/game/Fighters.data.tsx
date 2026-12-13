@@ -1,14 +1,14 @@
-import ahmed from "../assets/fighters/ahmed.png";
+import amine from "../assets/fighters/amine.png";
 import ana from "../assets/fighters/ana.png";
 import antonio from "../assets/fighters/antonio.png";
 import aslan from "../assets/fighters/aslan.png";
-import ayse from "../assets/fighters/ayse.png";
 import baterdene from "../assets/fighters/baterdene.png";
 import carmen from "../assets/fighters/carmen.png";
 import eleni from "../assets/fighters/eleni.png";
+import elif from "../assets/fighters/elif.png";
 import emeka from "../assets/fighters/emeka.png";
+import emre from "../assets/fighters/emre.png";
 import fang from "../assets/fighters/fang.png";
-import fatima from "../assets/fighters/fatima.png";
 import giorgos from "../assets/fighters/giorgos.png";
 import hiroshi from "../assets/fighters/hiroshi.png";
 import ingrid from "../assets/fighters/ingrid.png";
@@ -21,19 +21,17 @@ import joao from "../assets/fighters/joao.png";
 import john from "../assets/fighters/john.png";
 import jose from "../assets/fighters/jose.png";
 import kamau from "../assets/fighters/kamau.png";
+import karim from "../assets/fighters/karim.png";
 import kirra from "../assets/fighters/kirra.png";
 import linh from "../assets/fighters/linh.png";
 import luis from "../assets/fighters/luis.png";
-import madina from "../assets/fighters/madina.png";
 import malee from "../assets/fighters/malee.png";
 import maria from "../assets/fighters/maria.png";
 import mary from "../assets/fighters/mary.png";
-import mehmet from "../assets/fighters/mehmet.png";
 import mele from "../assets/fighters/mele.png";
 import minh from "../assets/fighters/minh.png";
 import minji from "../assets/fighters/minji.png";
 import minjun from "../assets/fighters/minjun.png";
-import mohamed from "../assets/fighters/mohamed.png";
 import nanuq from "../assets/fighters/nanuq.png";
 import natasha from "../assets/fighters/natasha.png";
 import ngozi from "../assets/fighters/ngozi.png";
@@ -44,6 +42,8 @@ import priya from "../assets/fighters/priya.png";
 import rahul from "../assets/fighters/rahul.png";
 import resi from "../assets/fighters/resi.png";
 import rosa from "../assets/fighters/rosa.png";
+import salma from "../assets/fighters/salma.png";
+import satanay from "../assets/fighters/satanay.png";
 import sepp from "../assets/fighters/sepp.png";
 import sione from "../assets/fighters/sione.png";
 import somchai from "../assets/fighters/somchai.png";
@@ -67,8 +67,8 @@ export const FIGHTERS: FighterData[] = [
 	{ id: "priya", name: "Priya", country: "india", image: priya, speed: 205, power: 0.9 },
 	{ id: "ivan", name: "Ivan", country: "russia", image: ivan, speed: 140, power: 1.25 },
 	{ id: "natasha", name: "Natasha", country: "russia", image: natasha, speed: 190, power: 0.96 },
-	{ id: "mohamed", name: "Amine", country: "morocco", image: mohamed, speed: 175, power: 1 },
-	{ id: "fatima", name: "Salma", country: "morocco", image: fatima, speed: 195, power: 0.94 },
+	{ id: "amine", name: "Amine", country: "morocco", image: amine, speed: 175, power: 1 },
+	{ id: "salma", name: "Salma", country: "morocco", image: salma, speed: 195, power: 0.94 },
 	{ id: "wei", name: "Wei", country: "china", image: wei, speed: 195, power: 0.96 },
 	{ id: "fang", name: "Fang", country: "china", image: fang, speed: 205, power: 0.9 },
 	{ id: "joao", name: "João", country: "brazil", image: joao, speed: 200, power: 0.95 },
@@ -77,7 +77,7 @@ export const FIGHTERS: FighterData[] = [
 	{ id: "oyun", name: "Oyun", country: "mongolia", image: oyun, speed: 190, power: 0.97 },
 	{ id: "minjun", name: "Minjun", country: "korea", image: minjun, speed: 185, power: 1 },
 	{ id: "minji", name: "Minji", country: "korea", image: minji, speed: 200, power: 0.92 },
-	{ id: "ahmed", name: "Karim", country: "egypt", image: ahmed, speed: 170, power: 1.04 },
+	{ id: "karim", name: "Karim", country: "egypt", image: karim, speed: 170, power: 1.04 },
 	{ id: "nour", name: "Nour", country: "egypt", image: nour, speed: 195, power: 0.94 },
 	{ id: "giorgos", name: "Giorgos", country: "greece", image: giorgos, speed: 180, power: 1.02 },
 	{ id: "eleni", name: "Eleni", country: "greece", image: eleni, speed: 195, power: 0.94 },
@@ -93,8 +93,8 @@ export const FIGHTERS: FighterData[] = [
 	{ id: "wanjiku", name: "Wanjiku", country: "kenya", image: wanjiku, speed: 200, power: 0.93 },
 	{ id: "antonio", name: "Antonio", country: "spain", image: antonio, speed: 185, power: 1 },
 	{ id: "carmen", name: "Carmen", country: "spain", image: carmen, speed: 205, power: 0.9 },
-	{ id: "mehmet", name: "Emre", country: "turkey", image: mehmet, speed: 165, power: 1.1 },
-	{ id: "ayse", name: "Elif", country: "turkey", image: ayse, speed: 195, power: 0.94 },
+	{ id: "emre", name: "Emre", country: "turkey", image: emre, speed: 165, power: 1.1 },
+	{ id: "elif", name: "Elif", country: "turkey", image: elif, speed: 195, power: 0.94 },
 	{ id: "sione", name: "Sione", country: "samoa", image: sione, speed: 140, power: 1.25 },
 	{ id: "mele", name: "Mele", country: "samoa", image: mele, speed: 185, power: 0.98 },
 	{ id: "minh", name: "Minh", country: "vietnam", image: minh, speed: 190, power: 0.98 },
@@ -108,5 +108,5 @@ export const FIGHTERS: FighterData[] = [
 	{ id: "takoda", name: "Takoda", country: "native", image: takoda, speed: 185, power: 1.04 },
 	{ id: "winona", name: "Winona", country: "native", image: winona, speed: 200, power: 0.93 },
 	{ id: "aslan", name: "Aslan", country: "adyghe", image: aslan, speed: 180, power: 1.04 },
-	{ id: "madina", name: "Satanay", country: "adyghe", image: madina, speed: 195, power: 0.94 },
+	{ id: "satanay", name: "Satanay", country: "adyghe", image: satanay, speed: 195, power: 0.94 },
 ];
