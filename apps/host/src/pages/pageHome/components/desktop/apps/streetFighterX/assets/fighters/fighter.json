@@ -1,9 +1,9 @@
 {
 	"frameWidth": 352,
-	"frameHeight": 272,
+	"frameHeight": 288,
 	"columns": 12,
 	"originX": 160,
-	"originY": 262,
+	"originY": 278,
 	"scale": 1.57,
 	"animations": {
 		"idle": {
