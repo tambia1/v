@@ -20,94 +20,94 @@
 		},
 		"walk": {
 			"start": 6,
-			"count": 4
+			"count": 8
 		},
 		"hit": {
-			"start": 10,
+			"start": 14,
 			"count": 1
 		},
 		"block": {
-			"start": 11,
+			"start": 15,
 			"count": 1
 		},
 		"crouchBlock": {
-			"start": 12,
+			"start": 16,
 			"count": 1
 		},
 		"down": {
-			"start": 13,
-			"count": 2
-		},
-		"getUp": {
-			"start": 15,
-			"count": 2
-		},
-		"win": {
 			"start": 17,
 			"count": 2
 		},
-		"leftPunch": {
+		"getUp": {
 			"start": 19,
+			"count": 2
+		},
+		"win": {
+			"start": 21,
+			"count": 2
+		},
+		"leftPunch": {
+			"start": 23,
 			"count": 3
 		},
 		"rightPunch": {
-			"start": 22,
+			"start": 26,
 			"count": 3
 		},
 		"leftKick": {
-			"start": 25,
+			"start": 29,
 			"count": 3
 		},
 		"rightKick": {
-			"start": 28,
+			"start": 32,
 			"count": 3
 		},
 		"leapPunch": {
-			"start": 31,
+			"start": 35,
 			"count": 3
 		},
 		"chinPunch": {
-			"start": 34,
+			"start": 38,
 			"count": 3
 		},
 		"sideKick": {
-			"start": 37,
+			"start": 41,
 			"count": 3
 		},
 		"lowKick": {
-			"start": 40,
+			"start": 44,
 			"count": 3
 		},
 		"spinPunch": {
-			"start": 43,
+			"start": 47,
 			"count": 3
 		},
 		"elbowPunch": {
-			"start": 46,
+			"start": 50,
 			"count": 3
 		},
 		"roundKick": {
-			"start": 49,
+			"start": 53,
 			"count": 3
 		},
 		"axeKick": {
-			"start": 52,
+			"start": 56,
 			"count": 3
 		},
 		"crouchPunch": {
-			"start": 55,
+			"start": 59,
 			"count": 3
 		},
 		"crouchKick": {
-			"start": 58,
+			"start": 62,
 			"count": 3
 		},
 		"jumpPunch": {
-			"start": 61,
+			"start": 65,
 			"count": 3
 		},
 		"jumpKick": {
-			"start": 64,
+			"start": 68,
 			"count": 3
 		}
 	}
