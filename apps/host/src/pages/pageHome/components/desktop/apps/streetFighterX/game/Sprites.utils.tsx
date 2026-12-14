@@ -34,7 +34,10 @@ export const getFrame = (fighter: Fighter, attack: Attack): Frame => {
 
 	switch (action) {
 		case "attack":
-			return { animation: fighter.attack ?? "rightPunch", index: getAttackIndex(actionTime, attack) };
+			return {
+				animation: fighter.attack ?? "rightPunch",
+				index: fighter.isHolding && actionTime >= attack.startup ? PHASE_FRAMES : getAttackIndex(actionTime, attack),
+			};
 		case "walk": {
 			const frame = loop("walk", WALK_TIME);
 

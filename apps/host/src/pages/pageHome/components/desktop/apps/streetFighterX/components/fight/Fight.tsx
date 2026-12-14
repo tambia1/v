@@ -110,7 +110,15 @@ export const Fight = ({ player, opponent, level, isRotated, onExit }: Props) => 
 					</S.Move>
 					<S.Attacks>
 						{BUTTONS.map((button) => (
-							<S.Attack key={button} type="button" $button={button} onPointerDown={() => refGame.current?.press(button)}>
+							<S.Attack
+								key={button}
+								type="button"
+								$button={button}
+								onPointerDown={() => refGame.current?.press(button)}
+								onPointerUp={() => refGame.current?.release(button)}
+								onPointerLeave={() => refGame.current?.release(button)}
+								onPointerCancel={() => refGame.current?.release(button)}
+							>
 								<T>{lang.streetFighterX[button]}</T>
 							</S.Attack>
 						))}

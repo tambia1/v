@@ -89,6 +89,8 @@ export type Fighter = {
 	direction: Direction;
 	button: AttackButton | null;
 	buttonTime: number;
+	attackButton: AttackButton | null;
+	isHolding: boolean;
 };
 
 export type Spark = { x: number; y: number; time: number; isBlocked: boolean };

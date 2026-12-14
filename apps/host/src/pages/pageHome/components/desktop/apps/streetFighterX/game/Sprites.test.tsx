@@ -23,6 +23,17 @@ describe("Sprites", () => {
 			}
 		});
 
+		it("should keep the strike frame while the button is held", () => {
+			for (const name of Object.keys(ATTACKS) as AttackName[]) {
+				const attack = ATTACKS[name];
+				const getIndex = (actionTime: number) => getFrame(createAction("attack", { attack: name, actionTime, isHolding: true }), attack).index;
+
+				expect(getIndex(0)).toBe(0);
+				expect(getIndex(attack.startup)).toBe(1);
+				expect(getIndex(attack.startup + attack.active + attack.recovery + 1000)).toBe(1);
+			}
+		});
+
 		it("should always return an existing frame", () => {
 			const actions: Fighter["action"][] = ["stand", "walk", "crouch", "jump", "hit", "block", "down", "win"];
 			const attacks = Object.keys(ATTACKS) as AttackName[];
