@@ -192,6 +192,8 @@ export const createFighter = (data: FighterData, x: number, facing: 1 | -1): Fig
 	direction: { x: 0, y: 0 },
 	button: null,
 	buttonTime: 0,
+	attackButton: null,
+	isHolding: false,
 });
 
 export const isOnGround = (fighter: Fighter) => fighter.y === 0 && fighter.vy <= 0;

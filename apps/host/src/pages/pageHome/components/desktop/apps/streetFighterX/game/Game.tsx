@@ -72,6 +72,7 @@ export class Game {
 	private resizeObserver: ResizeObserver;
 	private listeners = new AbortController();
 	private keys = new Set<string>();
+	private heldButton: AttackButton | null = null;
 
 	private width = MIN_WIDTH;
 	private status: GameStatus = "round";
@@ -138,6 +139,13 @@ export class Game {
 	public press(button: AttackButton) {
 		this.player.button = button;
 		this.player.buttonTime = BUTTON_TIME;
+		this.heldButton = button;
+	}
+
+	public release(button: AttackButton) {
+		if (this.heldButton === button) {
+			this.heldButton = null;
+		}
 	}
 
 	private startRound() {
@@ -226,6 +234,10 @@ export class Game {
 				if (this.keys.delete(e.code)) {
 					updateDirection();
 				}
+
+				if (KEYS_ATTACK[e.code]) {
+					this.release(KEYS_ATTACK[e.code]);
+				}
 			},
 			{ signal },
 		);
@@ -234,6 +246,7 @@ export class Game {
 			"blur",
 			() => {
 				this.keys.clear();
+				this.heldButton = null;
 				updateDirection();
 			},
 			{ signal },
@@ -259,6 +272,7 @@ export class Game {
 			this.updateCpu(timeDif);
 		}
 
+		this.player.isHolding = this.player.action === "attack" && this.heldButton !== null && this.heldButton === this.player.attackButton;
 		this.updateFighter(this.player, this.opponent, timeDif);
 		this.updateFighter(this.opponent, this.player, timeDif);
 		this.separateFighters();
@@ -389,7 +403,7 @@ export class Game {
 		if (fighter.action === "attack" && fighter.attack && isOnGround(fighter)) {
 			const { startup, active, recovery } = ATTACKS[fighter.attack];
 
-			if (fighter.actionTime >= startup + active + recovery) {
+			if (fighter.actionTime >= startup + active + recovery && !fighter.isHolding) {
 				this.setAction(fighter, "stand");
 			}
 		}
@@ -442,6 +456,7 @@ export class Game {
 
 	private startAttack(fighter: Fighter, button: AttackButton) {
 		fighter.attack = getAttackName(fighter, button);
+		fighter.attackButton = button;
 		fighter.hasHit = false;
 		fighter.button = null;
 

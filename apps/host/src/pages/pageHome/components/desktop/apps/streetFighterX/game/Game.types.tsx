@@ -1,6 +1,36 @@
+export type Country =
+	| "japan"
+	| "scotland"
+	| "mexico"
+	| "nigeria"
+	| "india"
+	| "russia"
+	| "morocco"
+	| "china"
+	| "brazil"
+	| "mongolia"
+	| "korea"
+	| "egypt"
+	| "greece"
+	| "usa"
+	| "thailand"
+	| "peru"
+	| "norway"
+	| "kenya"
+	| "spain"
+	| "turkey"
+	| "samoa"
+	| "vietnam"
+	| "inuit"
+	| "bavaria"
+	| "aboriginal"
+	| "native"
+	| "adyghe";
+
 export type FighterData = {
 	id: string;
 	name: string;
+	country: Country;
 	image: string;
 	speed: number;
 	power: number;
@@ -59,6 +89,8 @@ export type Fighter = {
 	direction: Direction;
 	button: AttackButton | null;
 	buttonTime: number;
+	attackButton: AttackButton | null;
+	isHolding: boolean;
 };
 
 export type Spark = { x: number; y: number; time: number; isBlocked: boolean };

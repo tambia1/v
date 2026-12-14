@@ -3,6 +3,7 @@ import { Tab } from "@src/components/tab/Tab";
 import { lang } from "@src/locales/i18n";
 import { T } from "@src/locales/T";
 import { getRandomNumber } from "@src/utils/Random";
+import { useState } from "react";
 
 import { FIGHTERS } from "../../game/Fighters.data";
 import type { FighterData, Level } from "../../game/Game.types";
@@ -20,18 +21,32 @@ type Props = {
 };
 
 const LEVELS: Level[] = ["easy", "normal", "hard"];
+const SIDES = ["player", "opponent"] as const;
 
 export const SelectFighter = ({ player, opponent, level, onSelectPlayer, onSelectOpponent, onSelectLevel, onPlay }: Props) => {
+	const [side, setSide] = useState<(typeof SIDES)[number]>(player ? "opponent" : "player");
+
 	const handleRandom = () => {
 		const fighters = FIGHTERS.filter((fighter) => fighter !== player && fighter !== opponent);
 
 		onSelectOpponent(fighters[getRandomNumber(0, fighters.length - 1)]);
 	};
 
+	const handleSelect = (fighter: FighterData) => {
+		if (side === "player") {
+			onSelectPlayer(fighter);
+			setSide("opponent");
+		} else {
+			onSelectOpponent(fighter);
+		}
+	};
+
 	const sides = [
-		{ id: "player", title: lang.streetFighterX.player, selected: player, rival: opponent, onSelect: onSelectPlayer },
-		{ id: "opponent", title: lang.streetFighterX.opponent, selected: opponent, rival: player, onSelect: onSelectOpponent },
+		{ id: "player", title: lang.streetFighterX.player },
+		{ id: "opponent", title: lang.streetFighterX.opponent },
 	] as const;
+
+	const getSide = (fighter: FighterData) => (fighter === player ? "player" : fighter === opponent ? "opponent" : null);
 
 	return (
 		<S.SelectFighter>
@@ -40,25 +55,31 @@ export const SelectFighter = ({ player, opponent, level, onSelectPlayer, onSelec
 			</S.Title>
 
 			<S.Sides>
-				{sides.map(({ id, title, selected, rival, onSelect }) => (
-					<S.Side key={id}>
-						<S.SideTitle>
+				<Tab selectedTabIndex={SIDES.indexOf(side)} onClickItem={(index) => setSide(SIDES[index])}>
+					{sides.map(({ id, title }) => (
+						<Tab.Item key={id} value={id}>
 							<T>{title}</T>
-							<S.Name $side={id}>{selected?.name}</S.Name>
-						</S.SideTitle>
-						<S.Fighters>
-							{FIGHTERS.map((fighter) => (
-								<S.Fighter key={fighter.id} type="button" aria-pressed={fighter === selected} disabled={fighter === rival} onClick={() => onSelect(fighter)}>
-									<S.Picture $side={id} $isSelected={fighter === selected}>
-										<Portrait fighter={fighter} />
-									</S.Picture>
-									<S.FighterName>{fighter.name}</S.FighterName>
-								</S.Fighter>
-							))}
-						</S.Fighters>
-					</S.Side>
-				))}
+						</Tab.Item>
+					))}
+				</Tab>
 			</S.Sides>
+
+			<S.Fighters>
+				{FIGHTERS.map((fighter) => (
+					<S.Fighter
+						key={fighter.id}
+						type="button"
+						aria-pressed={getSide(fighter) !== null}
+						disabled={fighter === (side === "player" ? opponent : player)}
+						onClick={() => handleSelect(fighter)}
+					>
+						<S.Picture $side={getSide(fighter)}>
+							<Portrait fighter={fighter} />
+						</S.Picture>
+						<S.FighterName>{fighter.name}</S.FighterName>
+					</S.Fighter>
+				))}
+			</S.Fighters>
 
 			<S.Footer>
 				<S.Levels>

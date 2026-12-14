@@ -24,7 +24,7 @@ const BUTTONS: AttackButton[] = ["leftPunch", "rightPunch", "leftKick", "rightKi
 export const Fight = ({ player, opponent, level, isRotated, onExit }: Props) => {
 	const refBoard = useRef<HTMLDivElement>(null);
 	const refGame = useRef<Game | null>(null);
-	const [background, setBackground] = useState(() => getRandomBackground());
+	const [background, setBackground] = useState(() => getRandomBackground(opponent.country));
 	const [info, setInfo] = useState<GameInfo>({ status: "round", round: 1, time: 0, health: [MAX_HEALTH, MAX_HEALTH], wins: [0, 0] });
 
 	useEffect(() => {
@@ -40,7 +40,7 @@ export const Fight = ({ player, opponent, level, isRotated, onExit }: Props) => 
 	}, [player, opponent, level]);
 
 	const handleRematch = () => {
-		setBackground(getRandomBackground(background));
+		setBackground(getRandomBackground(opponent.country, background));
 		refGame.current?.restart();
 	};
 
@@ -110,7 +110,15 @@ export const Fight = ({ player, opponent, level, isRotated, onExit }: Props) => 
 					</S.Move>
 					<S.Attacks>
 						{BUTTONS.map((button) => (
-							<S.Attack key={button} type="button" $button={button} onPointerDown={() => refGame.current?.press(button)}>
+							<S.Attack
+								key={button}
+								type="button"
+								$button={button}
+								onPointerDown={() => refGame.current?.press(button)}
+								onPointerUp={() => refGame.current?.release(button)}
+								onPointerLeave={() => refGame.current?.release(button)}
+								onPointerCancel={() => refGame.current?.release(button)}
+							>
 								<T>{lang.streetFighterX[button]}</T>
 							</S.Attack>
 						))}

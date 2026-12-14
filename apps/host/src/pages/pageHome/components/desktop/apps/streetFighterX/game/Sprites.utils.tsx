@@ -10,7 +10,7 @@ const GET_UP_TIME = 350;
 const WIN_TIME = 300;
 const JUMP_SPEED = 700;
 
-const PHASE_FRAMES = 2;
+const PHASE_FRAMES = 1;
 
 const getPart = (time: number, duration: number, count: number) => Math.min(Math.max(Math.floor((time / duration) * count), 0), count - 1);
 
@@ -23,7 +23,7 @@ const getAttackIndex = (time: number, { startup, active, recovery }: Attack) => 
 		return PHASE_FRAMES + getPart(time - startup, active, PHASE_FRAMES);
 	}
 
-	return PHASE_FRAMES * 2 + (recovery === 0 ? 1 : getPart(time - startup - active, recovery, PHASE_FRAMES));
+	return PHASE_FRAMES * 2 + (recovery === 0 ? PHASE_FRAMES - 1 : getPart(time - startup - active, recovery, PHASE_FRAMES));
 };
 
 export const getFrame = (fighter: Fighter, attack: Attack): Frame => {
@@ -34,7 +34,10 @@ export const getFrame = (fighter: Fighter, attack: Attack): Frame => {
 
 	switch (action) {
 		case "attack":
-			return { animation: fighter.attack ?? "rightPunch", index: getAttackIndex(actionTime, attack) };
+			return {
+				animation: fighter.attack ?? "rightPunch",
+				index: fighter.isHolding && actionTime >= attack.startup ? PHASE_FRAMES : getAttackIndex(actionTime, attack),
+			};
 		case "walk": {
 			const frame = loop("walk", WALK_TIME);
 
