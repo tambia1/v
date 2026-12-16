@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Fight } from "./components/fight/Fight";
 import { SelectFighter } from "./components/selectFighter/SelectFighter";
+import { Splash } from "./components/splash/Splash";
 import type { FighterData, Level } from "./game/Game.types";
 import * as S from "./StreetFighterX.styles";
 
@@ -12,6 +13,9 @@ export const StreetFighterX = () => {
 	const [player, setPlayer] = useState<FighterData | null>(null);
 	const [opponent, setOpponent] = useState<FighterData | null>(null);
 	const [level, setLevel] = useState<Level>("normal");
+	const [isLoaded, setIsLoaded] = useState(false);
+
+	const handleSplashOnFinish = useCallback(() => setIsLoaded(true), []);
 
 	useEffect(() => {
 		const root = refRoot.current;
@@ -43,6 +47,7 @@ export const StreetFighterX = () => {
 					/>
 				)}
 			</S.Stage>
+			{!isLoaded && <Splash onFinish={handleSplashOnFinish} />}
 		</S.StreetFighterX>
 	);
 };
