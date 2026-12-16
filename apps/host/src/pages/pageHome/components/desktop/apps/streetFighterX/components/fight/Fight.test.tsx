@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { BACKGROUNDS, COUNTRY_BACKGROUNDS } from "./Fight.data";
+import { COUNTRY_BACKGROUNDS } from "./Fight.data";
 import { getRandomBackground } from "./Fight.utils";
 
 describe("Fight", () => {
 	describe("getRandomBackground", () => {
 		it("should return a background other than the current one", () => {
-			for (const current of BACKGROUNDS) {
+			for (const current of COUNTRY_BACKGROUNDS.peru ?? []) {
 				for (let i = 0; i < 50; i++) {
 					const background = getRandomBackground("peru", current);
 
-					expect(BACKGROUNDS).toContain(background);
+					expect(COUNTRY_BACKGROUNDS.peru).toContain(background);
 					expect(background).not.toBe(current);
 				}
 			}
