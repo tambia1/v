@@ -100,7 +100,7 @@ export const PageCampaign = ({ era }: Props) => {
 						>
 							<S.Marker $url={getArmyUrl(era, owned.includes(region) && campaign ? campaign.army : REGIONS[region].army)} />
 							<S.RegionName>
-								<T>{lang.commander.regions[region]}</T>
+								<T>{campaign && owned.includes(region) ? lang.commander.nations[campaign.army] : lang.commander.regions[region]}</T>
 							</S.RegionName>
 						</S.Region>
 					))}
@@ -114,7 +114,7 @@ export const PageCampaign = ({ era }: Props) => {
 						: isWorldConquered
 							? t(lang.commander.worldConquered)
 							: target && owned.includes(target)
-								? `${t(lang.commander.regions[target])} · ${t(lang.commander.yours)}`
+								? `${t(lang.commander.nations[campaign.army])} · ${t(lang.commander.yours)}`
 								: target
 									? `${t(lang.commander.regions[target])} · ${t(lang.commander.terrains[REGIONS[target].terrain])} · ${t(lang.commander.nations[REGIONS[target].army])}${isAttackable(target) ? "" : ` · ${t(lang.commander.notNeighbor)}`}`
 									: t(lang.commander.conquered, { count: owned.length, total: REGION_LIST.length })}
