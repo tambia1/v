@@ -48,6 +48,18 @@ export const themeGame = {
 	ui: {
 		bgMain: "#0F1215",
 		bgPanel: "#161A1F",
+		bgPanelSoft: "rgba(22, 26, 31, 0.86)",
+		bgItem: "#262A2E",
+		bgItemActive: "#3A241C",
+		border: "#4A4F55",
+		text: "#E8E2D0",
+		textDim: "#9CA1A6",
+		money: "#FFD58A",
+		good: "#5DFF5D",
+		bad: "#FF5D5D",
+		progress: "#6AD1FF",
+		friend: "#3DA5FF",
+		enemy: "#FF4D4D",
 	},
 };
 

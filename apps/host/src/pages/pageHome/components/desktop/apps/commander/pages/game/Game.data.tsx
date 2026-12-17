@@ -1,0 +1,418 @@
+import type { BuildingStats, BuildingType, EraType, NationType, RoleStats, RoleType } from "./Game.types";
+
+export const CELL = 48;
+export const MAP_COLS = 48;
+export const MAP_ROWS = 27;
+export const WORLD_WIDTH = CELL * MAP_COLS;
+export const WORLD_HEIGHT = CELL * MAP_ROWS;
+export const BUILD_RADIUS = 8;
+export const START_MONEY = 1500;
+export const MAX_QUEUE = 5;
+
+export const ERAS: EraType[] = ["ww1", "ww2", "ww3"];
+
+export const NATIONS: NationType[] = ["usa", "germany", "gb", "france", "italy", "russia", "japan", "turkey", "spain", "china", "korea"];
+
+export const ROLES: RoleType[] = [
+	"rifleman",
+	"antiTank",
+	"scout",
+	"apc",
+	"mediumTank",
+	"heavyTank",
+	"artillery",
+	"antiAir",
+	"fighter",
+	"bomber",
+	"destroyer",
+	"submarine",
+];
+
+export const BUILDINGS: BuildingType[] = ["headquarters", "barracks", "factory", "airfield", "shipyard", "oilDerrick", "researchLab", "bunker", "antiAirSite"];
+
+export const ERA_MODS: Record<EraType, { hp: number; speed: number; range: number; damage: number; cost: number }> = {
+	ww1: { hp: 0.85, speed: 0.8, range: 0.85, damage: 0.9, cost: 0.8 },
+	ww2: { hp: 1, speed: 1, range: 1, damage: 1, cost: 1 },
+	ww3: { hp: 1.2, speed: 1.25, range: 1.25, damage: 1.25, cost: 1.2 },
+};
+
+export const ROLE_STATS: Record<RoleType, RoleStats> = {
+	rifleman: {
+		hp: 60,
+		speed: 32,
+		sight: 5,
+		size: 54,
+		cost: 100,
+		time: 5,
+		armor: "infantry",
+		domain: "land",
+		producer: "barracks",
+		requires: [],
+		weapon: { range: 130, minRange: 0, damage: 8, cooldown: 1, splash: 0, vs: { infantry: 1, vehicle: 0.2, building: 0.3 }, shot: "bullet" },
+	},
+	antiTank: {
+		hp: 60,
+		speed: 28,
+		sight: 5,
+		size: 54,
+		cost: 200,
+		time: 7,
+		armor: "infantry",
+		domain: "land",
+		producer: "barracks",
+		requires: [],
+		weapon: { range: 160, minRange: 0, damage: 45, cooldown: 2.5, splash: 0, vs: { vehicle: 1, building: 0.8, infantry: 0.3, ship: 0.3 }, shot: "missile" },
+	},
+	scout: {
+		hp: 130,
+		speed: 80,
+		sight: 8,
+		size: 68,
+		cost: 250,
+		time: 6,
+		armor: "vehicle",
+		domain: "land",
+		producer: "factory",
+		requires: [],
+		weapon: { range: 140, minRange: 0, damage: 9, cooldown: 0.5, splash: 0, vs: { infantry: 1, vehicle: 0.3, air: 0.3, building: 0.2 }, shot: "bullet" },
+	},
+	apc: {
+		hp: 240,
+		speed: 58,
+		sight: 6,
+		size: 72,
+		cost: 400,
+		time: 8,
+		armor: "vehicle",
+		domain: "land",
+		producer: "factory",
+		requires: [],
+		weapon: { range: 150, minRange: 0, damage: 14, cooldown: 0.6, splash: 0, vs: { infantry: 1, vehicle: 0.4, building: 0.3 }, shot: "bullet" },
+	},
+	mediumTank: {
+		hp: 420,
+		speed: 46,
+		sight: 6,
+		size: 78,
+		cost: 700,
+		time: 10,
+		armor: "vehicle",
+		domain: "land",
+		producer: "factory",
+		requires: [],
+		weapon: { range: 190, minRange: 0, damage: 45, cooldown: 2, splash: 0, vs: { vehicle: 1, building: 0.9, infantry: 0.5, ship: 0.4 }, shot: "shell" },
+	},
+	heavyTank: {
+		hp: 720,
+		speed: 34,
+		sight: 6,
+		size: 84,
+		cost: 1100,
+		time: 14,
+		armor: "vehicle",
+		domain: "land",
+		producer: "factory",
+		requires: ["researchLab"],
+		weapon: { range: 210, minRange: 0, damage: 75, cooldown: 2.8, splash: 0, vs: { vehicle: 1, building: 1, infantry: 0.5, ship: 0.5 }, shot: "shell" },
+	},
+	artillery: {
+		hp: 180,
+		speed: 30,
+		sight: 6,
+		size: 74,
+		cost: 850,
+		time: 12,
+		armor: "vehicle",
+		domain: "land",
+		producer: "factory",
+		requires: ["researchLab"],
+		weapon: { range: 420, minRange: 120, damage: 70, cooldown: 4.5, splash: 50, vs: { infantry: 1, vehicle: 0.8, building: 1.2, ship: 0.6 }, shot: "shell" },
+	},
+	antiAir: {
+		hp: 220,
+		speed: 42,
+		sight: 8,
+		size: 72,
+		cost: 600,
+		time: 9,
+		armor: "vehicle",
+		domain: "land",
+		producer: "factory",
+		requires: [],
+		weapon: { range: 300, minRange: 0, damage: 32, cooldown: 0.8, splash: 0, vs: { air: 1 }, shot: "missile" },
+	},
+	fighter: {
+		hp: 220,
+		speed: 170,
+		sight: 9,
+		size: 90,
+		cost: 1000,
+		time: 12,
+		armor: "air",
+		domain: "air",
+		producer: "airfield",
+		requires: [],
+		weapon: { range: 170, minRange: 0, damage: 22, cooldown: 0.7, splash: 0, vs: { air: 1, vehicle: 0.4, infantry: 0.5, ship: 0.2 }, shot: "bullet" },
+	},
+	bomber: {
+		hp: 380,
+		speed: 115,
+		sight: 8,
+		size: 112,
+		cost: 1500,
+		time: 16,
+		armor: "air",
+		domain: "air",
+		producer: "airfield",
+		requires: ["researchLab"],
+		weapon: { range: 40, minRange: 0, damage: 180, cooldown: 6, splash: 60, vs: { vehicle: 1, infantry: 1, building: 1.5, ship: 1 }, shot: "bomb" },
+	},
+	destroyer: {
+		hp: 900,
+		speed: 52,
+		sight: 9,
+		size: 124,
+		cost: 1200,
+		time: 15,
+		armor: "ship",
+		domain: "water",
+		producer: "shipyard",
+		requires: [],
+		weapon: {
+			range: 320,
+			minRange: 0,
+			damage: 45,
+			cooldown: 1.5,
+			splash: 0,
+			vs: { ship: 1, sub: 1, vehicle: 0.6, infantry: 0.6, building: 0.7, air: 0.4 },
+			shot: "shell",
+		},
+	},
+	submarine: {
+		hp: 550,
+		speed: 46,
+		sight: 7,
+		size: 110,
+		cost: 1300,
+		time: 16,
+		armor: "sub",
+		domain: "water",
+		producer: "shipyard",
+		requires: ["researchLab"],
+		weapon: { range: 280, minRange: 0, damage: 140, cooldown: 4.5, splash: 0, vs: { ship: 1, sub: 0.6 }, shot: "torpedo" },
+	},
+};
+
+export const BUILDING_STATS: Record<BuildingType, BuildingStats> = {
+	headquarters: { hp: 2000, cost: 2000, time: 30, sight: 7, income: 15, requires: [], weapon: null },
+	barracks: { hp: 800, cost: 500, time: 10, sight: 5, income: 0, requires: ["headquarters"], weapon: null },
+	factory: { hp: 1000, cost: 1200, time: 15, sight: 5, income: 0, requires: ["barracks"], weapon: null },
+	oilDerrick: { hp: 600, cost: 800, time: 10, sight: 4, income: 25, requires: ["headquarters"], weapon: null },
+	researchLab: { hp: 800, cost: 1500, time: 20, sight: 5, income: 0, requires: ["factory"], weapon: null },
+	airfield: { hp: 1000, cost: 1500, time: 18, sight: 6, income: 0, requires: ["factory"], weapon: null },
+	shipyard: { hp: 1000, cost: 1200, time: 15, sight: 6, income: 0, requires: ["factory"], weapon: null },
+	bunker: {
+		hp: 900,
+		cost: 600,
+		time: 8,
+		sight: 6,
+		income: 0,
+		requires: ["barracks"],
+		weapon: { range: 210, minRange: 0, damage: 30, cooldown: 1, splash: 0, vs: { infantry: 1, vehicle: 0.7, ship: 0.4 }, shot: "shell" },
+	},
+	antiAirSite: {
+		hp: 700,
+		cost: 700,
+		time: 8,
+		sight: 8,
+		income: 0,
+		requires: ["factory"],
+		weapon: { range: 320, minRange: 0, damage: 40, cooldown: 1, splash: 0, vs: { air: 1 }, shot: "missile" },
+	},
+};
+
+const names = (list: string) => list.split("|");
+
+export const UNIT_NAMES: Record<EraType, Record<NationType, string[]>> = {
+	ww1: {
+		usa: names(
+			"Doughboy|BAR Gunner|Harley-Davidson MG|Ford Armoured Car|Renault FT|Mark VIII Liberty|French 75|Truck AA Gun|SPAD XIII|Airco DH-4|Wickes Destroyer|L-class Submarine",
+		),
+		germany: names(
+			"Gewehr 98 Rifleman|Tankgewehr|Motorcycle MG|Ehrhardt Armoured Car|LK II|A7V|7.7 cm FK 96|Flak Truck|Fokker D.VII|Gotha G.V|Torpedo Destroyer|U-boat",
+		),
+		gb: names(
+			"Lee-Enfield Rifleman|Anti-tank Rifle|Motorcycle MG|Rolls-Royce Armoured Car|Renault FT|Mark IV|18-pounder|Truck AA Gun|Sopwith Camel|Handley Page O/400|Four-funnel Destroyer|E-class Submarine",
+		),
+		france: names(
+			"Lebel Poilu|Chauchat Gunner|Motorcycle MG|Peugeot Armoured Car|Renault FT|Saint-Chamond|Canon de 75|Autocanon AA|SPAD XIII|Breguet 14|Bisson Destroyer|Brumaire Submarine",
+		),
+		italy: names(
+			"Carcano Rifleman|Fiat-Revelli Gunner|Bianchi Motorcycle MG|Lancia Ansaldo|Fiat 3000|Fiat 2000|75mm Field Gun|Truck AA Gun|Ansaldo SVA|Caproni Ca.3|Indomito Destroyer|F-class Submarine",
+		),
+		russia: names(
+			"Mosin Rifleman|Maxim Gunner|Motorcycle MG|Austin Armoured Car|Austin-Putilov|Tsar Tank|76mm M1902|Truck AA Gun|Nieuport 17|Ilya Muromets|Novik Destroyer|Bars Submarine",
+		),
+		japan: names(
+			"Arisaka Rifleman|Type 3 MG Team|Motorcycle MG|Armoured Car|Renault FT|Whippet|Type 38 Field Gun|Truck AA Gun|Nieuport Fighter|Farman Bomber|Kaba Destroyer|Ha-class Submarine",
+		),
+		turkey: names(
+			"Mauser Rifleman|Maxim Gunner|Motorcycle MG|Armoured Car|Light Tank|A7V|Krupp 75mm|Truck AA Gun|Fokker Eindecker|Gotha Bomber|Muavenet Destroyer|Submarine",
+		),
+		spain: names(
+			"Mauser Rifleman|Hotchkiss Gunner|Motorcycle MG|Schneider Armoured Car|Renault FT|Schneider CA1|Schneider 75mm|Truck AA Gun|Nieuport Fighter|Breguet 14|Bustamante Destroyer|Isaac Peral Submarine",
+		),
+		china: names(
+			"Hanyang Rifleman|Maxim Gunner|Motorcycle MG|Armoured Car|Renault FT|Whippet|Krupp 75mm|Truck AA Gun|Avro 504|Vickers Vimy|Destroyer|Submarine",
+		),
+		korea: names(
+			"Murata Rifleman|Maxim Gunner|Motorcycle MG|Armoured Car|Renault FT|Whippet|75mm Field Gun|Truck AA Gun|Nieuport Fighter|Farman Bomber|Destroyer|Submarine",
+		),
+	},
+	ww2: {
+		usa: names(
+			"M1 Garand Rifleman|Bazooka|Willys Jeep|M3 Half-track|M4 Sherman|Captured Tiger|105mm Howitzer|Bofors 40mm|P-51 Mustang|B-17 Flying Fortress|Fletcher Destroyer|Gato Submarine",
+		),
+		germany: names("Kar98k Rifleman|Panzerschreck|Kübelwagen|Sd.Kfz. 251|Panzer IV|Tiger I|leFH 18|Flak 88|Bf 109|He 111|Z-class Destroyer|Type VII U-boat"),
+		gb: names(
+			"Lee-Enfield Tommy|PIAT|Daimler Dingo|Bren Carrier|Cromwell|Churchill|25-pounder|Bofors 40mm|Spitfire|Lancaster|Tribal Destroyer|T-class Submarine",
+		),
+		france: names(
+			"MAS-36 Rifleman|25mm Hotchkiss AT|Panhard 178|Lorraine 37L|SOMUA S35|Char B1 bis|Canon de 75|Hotchkiss 25mm AA|Dewoitine D.520|LeO 45|Le Fantasque Destroyer|Redoutable Submarine",
+		),
+		italy: names(
+			"Carcano Rifleman|Solothurn AT Rifle|AB 41|AS.42 Sahariana|M13/40|P26/40|75mm Field Gun|Breda 20mm|Macchi C.202|SM.79|Soldati Destroyer|Marcello Submarine",
+		),
+		russia: names("Mosin Rifleman|PTRD AT Rifle|GAZ-64|BA-64|T-34/85|IS-2|Katyusha|61-K 37mm|Yak-3|Pe-2|Gnevny Destroyer|Shchuka Submarine"),
+		japan: names(
+			"Arisaka Rifleman|Type 97 AT Rifle|Kurogane Scout Car|Ho-Ha Half-track|Chi-Ha|Chi-Nu|Type 91 Howitzer|Type 88 AA Gun|A6M Zero|G4M Betty|Kagero Destroyer|I-class Submarine",
+		),
+		turkey: names(
+			"Mauser Rifleman|Boys AT Rifle|Jeep|Bren Carrier|Valentine|M3 Stuart|105mm Howitzer|Bofors 40mm|Hurricane|Blenheim|Gayret Destroyer|Submarine",
+		),
+		spain: names("Mauser Rifleman|AT Rifle|Jeep|Bilbao Armoured Car|Panzer I|T-26|105mm Howitzer|Flak 88|Fiat CR.32|He 111|Churruca Destroyer|Submarine"),
+		china: names(
+			"Chiang Kai-shek Rifleman|Bazooka|Jeep|Universal Carrier|T-26|M4 Sherman|75mm Pack Howitzer|20mm AA Gun|P-40 Warhawk|Tupolev SB|Destroyer|Submarine",
+		),
+		korea: names(
+			"M1 Garand Rifleman|Bazooka|Willys Jeep|M3 Half-track|M24 Chaffee|M4 Sherman|105mm Howitzer|Bofors 40mm|P-51 Mustang|B-25 Mitchell|Destroyer|Submarine",
+		),
+	},
+	ww3: {
+		usa: names("M4 Carbine Rifleman|Javelin|Humvee|Stryker|Bradley|M1 Abrams|HIMARS|Patriot|F-35|B-2 Spirit|Arleigh Burke|Virginia Submarine"),
+		germany: names("G36 Rifleman|Panzerfaust 3|Dingo|Boxer|Puma|Leopard 2A7|PzH 2000|Gepard|Eurofighter|Tornado|Sachsen Frigate|Type 212 Submarine"),
+		gb: names("L85 Rifleman|NLAW|Jackal|Boxer|Warrior|Challenger 2|AS90|Stormer HVM|Typhoon|F-35B|Type 45 Destroyer|Astute Submarine"),
+		france: names("HK416 Rifleman|Akeron MP|VBL|VBCI|AMX-10 RC|Leclerc|CAESAR|Crotale|Rafale|Mirage 2000|Horizon Destroyer|Suffren Submarine"),
+		italy: names("ARX160 Rifleman|Spike|Lince|Freccia|Centauro II|Ariete|PzH 2000|SAMP/T|Typhoon|Tornado|Orizzonte Destroyer|Todaro Submarine"),
+		russia: names("AK-12 Rifleman|RPG-7|Tigr|BTR-82|BMP-3|T-90M|TOS-1A|Pantsir|Su-57|Tu-160|Udaloy Destroyer|Yasen Submarine"),
+		japan: names("Type 20 Rifleman|LMAT|Komatsu LAV|Type 96 APC|Type 16 MCV|Type 10|Type 19 Howitzer|Type 87 AA|F-2|F-35A|Maya Destroyer|Soryu Submarine"),
+		turkey: names("MPT-76 Rifleman|OMTAS|Cobra|Pars|ACV-15|Altay|T-155 Fırtına|Korkut|F-16|Bayraktar TB2|Istif Frigate|Reis Submarine"),
+		spain: names("G36 Rifleman|Spike|VAMTAC|Dragon|Pizarro|Leopard 2E|M109|NASAMS|Typhoon|F/A-18 Hornet|Álvaro de Bazán|S-80 Submarine"),
+		china: names("QBZ-191 Rifleman|PF-98|Mengshi|ZBL-08|ZBD-04|Type 99A|PHL-16|HQ-9|J-20|H-6|Type 055 Destroyer|Type 093 Submarine"),
+		korea: names("K2 Rifleman|Hyungung|KLTV|K806|K21|K2 Black Panther|K9 Thunder|Chunma|KF-21 Boramae|F-15K|Sejong Destroyer|KSS-III Submarine"),
+	},
+};
+
+export const MAP_MASKS: Record<EraType, string[]> = {
+	ww1: [
+		"................................................",
+		"................................................",
+		"................................................",
+		"................................................",
+		"................................................",
+		"................................................",
+		"................................................",
+		"................................................",
+		"................................................",
+		"................................................",
+		".......................~~.......................",
+		"................................................",
+		"................................................",
+		"................................................",
+		"................................................",
+		"................................................",
+		"................................................",
+		"................................................",
+		"................................................",
+		"................................................",
+		"~~~~~~~~~~~~~~~~~~~~~~~~~..~~~~~~~~~~~~~~~~~.~~~",
+		"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+		"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+		"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+		"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+		"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+		"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+	],
+	ww2: [
+		"................................................",
+		"................................................",
+		"................................................",
+		"................................................",
+		"................................................",
+		"................................................",
+		"................................................",
+		"................................................",
+		"................................................",
+		".......................~~.......................",
+		".......................~~.......................",
+		"................................................",
+		"................................................",
+		"................................................",
+		"................................................",
+		"................................................",
+		"................................................",
+		"................................................",
+		"................................................",
+		"....~~~~~~~~..........~~............~~~~~.......",
+		"~~~~~~~~~~~~~~..~..~~~~~~~~..~~...~~~~~~~~~~~~~~",
+		"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+		"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+		"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+		"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+		"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+		"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+	],
+	ww3: [
+		"................................................",
+		"................................................",
+		"................................................",
+		"................................................",
+		"................................................",
+		"................................................",
+		"................................................",
+		"................................................",
+		"................................................",
+		"................................................",
+		".......................~........................",
+		"........................~.......................",
+		"................................................",
+		"................................................",
+		"................................................",
+		"................................................",
+		"................................................",
+		"................................................",
+		"................................................",
+		"................................................",
+		"................................................",
+		"~~~..~........................~~...~~~........~~",
+		"~~~~~~~~~~~~~~~~~~..~~~~~~~~~~~~~.~~~~~.~...~~~~",
+		"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..~~~~~~",
+		"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+		"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+		"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+	],
+};
+
+export const BASES = [
+	{ col: 4, row: 12 },
+	{ col: 42, row: 12 },
+];
+
+export const OIL_SPOTS = [
+	{ col: 9, row: 6 },
+	{ col: 8, row: 16 },
+	{ col: 37, row: 6 },
+	{ col: 38, row: 16 },
+	{ col: 18, row: 4 },
+	{ col: 28, row: 15 },
+];

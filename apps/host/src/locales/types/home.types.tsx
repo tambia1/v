@@ -156,6 +156,48 @@ export type Home = {
 		start: string;
 		back: string;
 		loading: string;
+		chooseNation: string;
+		eras: { ww1: string; ww2: string; ww3: string };
+		nations: {
+			usa: string;
+			germany: string;
+			gb: string;
+			france: string;
+			italy: string;
+			russia: string;
+			japan: string;
+			turkey: string;
+			spain: string;
+			china: string;
+			korea: string;
+		};
+		buildings: {
+			headquarters: string;
+			barracks: string;
+			factory: string;
+			airfield: string;
+			shipyard: string;
+			oilDerrick: string;
+			researchLab: string;
+			bunker: string;
+			antiAirSite: string;
+		};
+		tabs: { build: string; infantry: string; vehicles: string; air: string; navy: string };
+		income: string;
+		time: string;
+		sell: string;
+		army: string;
+		box: string;
+		cancel: string;
+		place: string;
+		constructing: string;
+		enemy: string;
+		units: string;
+		victory: string;
+		defeat: string;
+		playAgain: string;
+		exit: string;
+		hint: string;
 	};
 
 	speed: {

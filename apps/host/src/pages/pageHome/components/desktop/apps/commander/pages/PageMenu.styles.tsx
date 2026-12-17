@@ -1,10 +1,10 @@
 import { css } from "@emotion/react";
 import styled from "@emotion/styled";
 
+import arenaIcon1 from "../assets/menu/ww1.png";
+import arenaIcon2 from "../assets/menu/ww2.png";
+import arenaIcon3 from "../assets/menu/ww3.png";
 import { themeGame } from "../Commander.styles";
-import arenaIcon1 from "./game/images/arenas/arenaIcon1.png";
-import arenaIcon2 from "./game/images/arenas/arenaIcon2.png";
-import arenaIcon3 from "./game/images/arenas/arenaIcon3.png";
 import buttonActive from "./images/buttonActive.png";
 import bg from "./images/menuBg.png";
 
