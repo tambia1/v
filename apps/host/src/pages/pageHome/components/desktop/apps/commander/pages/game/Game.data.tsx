@@ -558,8 +558,8 @@ export const UNIT_NAMES: Record<EraType, Record<NationType, string[]>> = {
 			"Submarine",
 		],
 		adiga: [
-			"Cherkeska Rifleman",
-			"Cherkeska AT Rifle",
+			"Mosin Rifleman",
+			"PTRD AT Rifle",
 			"Ubykh Half-track",
 			"Natukhai Carrier",
 			"Shapsug Tank",
@@ -715,8 +715,8 @@ export const UNIT_NAMES: Record<EraType, Record<NationType, string[]>> = {
 			"KSS-III Submarine",
 		],
 		adiga: [
-			"Cherkeska Rifleman",
-			"Cherkeska ATGM",
+			"AK-74 Rifleman",
+			"Kornet",
 			"Ubykh Buggy",
 			"Natukhai APC",
 			"Shapsug Railgun Tank",
