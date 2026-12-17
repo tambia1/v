@@ -7,7 +7,6 @@ export type TerrainType = "farmland" | "forest" | "snow" | "jungle" | "mountains
 export type RegionType =
 	| "canada"
 	| "usa"
-	| "mexico"
 	| "southAmerica"
 	| "gb"
 	| "france"

@@ -201,7 +201,6 @@ export const translation: Home = {
 		regions: {
 			canada: "Kanada",
 			usa: "Yhdysvallat",
-			mexico: "Meksiko",
 			southAmerica: "Etelä-Amerikka",
 			gb: "Britannia",
 			france: "Ranska",

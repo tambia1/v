@@ -201,7 +201,6 @@ export type Home = {
 		regions: {
 			canada: string;
 			usa: string;
-			mexico: string;
 			southAmerica: string;
 			gb: string;
 			france: string;

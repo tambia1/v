@@ -971,9 +971,8 @@ export const TERRAIN_MASKS: Record<Exclude<TerrainType, "farmland">, string[]> =
 
 export const REGIONS: Record<RegionType, Region> = {
 	canada: { x: 20.8, y: 24, terrain: "forest", army: "gb", neighbors: ["usa", "gb", "russia"] },
-	usa: { x: 20.5, y: 36, terrain: "farmland", army: "usa", neighbors: ["canada", "mexico", "japan"] },
-	mexico: { x: 19.5, y: 47.5, terrain: "desert", army: "spain", neighbors: ["usa", "southAmerica"] },
-	southAmerica: { x: 31.5, y: 64, terrain: "jungle", army: "spain", neighbors: ["mexico", "africa"] },
+	usa: { x: 20.5, y: 36, terrain: "farmland", army: "usa", neighbors: ["canada", "southAmerica", "japan"] },
+	southAmerica: { x: 31.5, y: 64, terrain: "jungle", army: "spain", neighbors: ["usa", "africa"] },
 	gb: { x: 45.6, y: 24.2, terrain: "farmland", army: "gb", neighbors: ["canada", "france", "germany", "scandinavia"] },
 	france: { x: 47.4, y: 31.4, terrain: "farmland", army: "france", neighbors: ["gb", "spain", "germany", "italy"] },
 	spain: { x: 44.9, y: 37.2, terrain: "mountains", army: "spain", neighbors: ["france", "africa"] },
