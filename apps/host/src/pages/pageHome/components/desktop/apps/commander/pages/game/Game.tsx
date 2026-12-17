@@ -1509,9 +1509,6 @@ export class Game {
 		if (u.hp < u.stats.hp || isSelected) {
 			this.drawBar(ctx, u.x, u.y - lift - size / 2 - 4, Math.max(26, size * 0.6), u.hp / u.stats.hp, u.hp / u.stats.hp > 0.5 ? "#5dff5d" : "#ff5d5d");
 		}
-
-		ctx.fillStyle = COLORS[u.player];
-		ctx.fillRect(u.x - Math.max(26, size * 0.6) / 2 - 7, u.y - lift - size / 2 - 5, 5, 6);
 	}
 
 	private drawProjectiles(ctx: CanvasRenderingContext2D) {
