@@ -387,20 +387,7 @@ export const UNIT_NAMES: Record<EraType, Record<NationType, string[]>> = {
 			"Destroyer",
 			"Submarine",
 		],
-		adiga: [
-			"Cherkeska Rifleman",
-			"Maxim Gunner",
-			"Scout Car",
-			"Carrier",
-			"Tank",
-			"Heavy Tank",
-			"Artillery",
-			"Anti-Air",
-			"Fighter",
-			"Bomber",
-			"Destroyer",
-			"Submarine",
-		],
+		adiga: ["Rifleman", "Machine Gunner", "Scout Car", "Carrier", "Tank", "Heavy Tank", "Artillery", "Anti-Air", "Fighter", "Bomber", "Destroyer", "Submarine"],
 	},
 	ww2: {
 		usa: [
@@ -557,20 +544,7 @@ export const UNIT_NAMES: Record<EraType, Record<NationType, string[]>> = {
 			"Destroyer",
 			"Submarine",
 		],
-		adiga: [
-			"Mosin Rifleman",
-			"PTRD AT Rifle",
-			"Scout Car",
-			"Carrier",
-			"Tank",
-			"Heavy Tank",
-			"Artillery",
-			"Anti-Air",
-			"Fighter",
-			"Bomber",
-			"Destroyer",
-			"Submarine",
-		],
+		adiga: ["Rifleman", "Anti-Tank", "Scout Car", "Carrier", "Tank", "Heavy Tank", "Artillery", "Anti-Air", "Fighter", "Bomber", "Destroyer", "Submarine"],
 	},
 	ww3: {
 		usa: [
@@ -714,7 +688,7 @@ export const UNIT_NAMES: Record<EraType, Record<NationType, string[]>> = {
 			"Sejong Destroyer",
 			"KSS-III Submarine",
 		],
-		adiga: ["AK-74 Rifleman", "Kornet", "Scout Car", "Carrier", "Tank", "Heavy Tank", "Artillery", "Anti-Air", "Fighter", "Bomber", "Destroyer", "Submarine"],
+		adiga: ["Rifleman", "Anti-Tank", "Scout Car", "Carrier", "Tank", "Heavy Tank", "Artillery", "Anti-Air", "Fighter", "Bomber", "Destroyer", "Submarine"],
 	},
 };
 
