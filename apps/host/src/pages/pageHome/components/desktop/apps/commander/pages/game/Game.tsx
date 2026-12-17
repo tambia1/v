@@ -1386,20 +1386,44 @@ export class Game {
 
 			const x = (s.col + 1) * CELL;
 			const y = (s.row + 1) * CELL;
-			const gradient = ctx.createRadialGradient(x - 8, y - 6, 2, x, y, CELL * 0.7);
-			gradient.addColorStop(0, "#5b4a6acc");
-			gradient.addColorStop(0.35, "#1d1712dd");
-			gradient.addColorStop(0.8, "#1d171288");
-			gradient.addColorStop(1, "#1d171200");
-			ctx.fillStyle = gradient;
+			let seed = s.col * 31 + s.row * 17;
+			const random = () => {
+				seed = (seed * 9301 + 49297) % 233280;
+				return seed / 233280;
+			};
+			const points = Array.from({ length: 14 }, (_, i) => {
+				const angle = (i / 14) * Math.PI * 2;
+				const radius = CELL * (0.5 + random() * 0.32);
+				return { x: x + Math.cos(angle) * radius * 1.2, y: y + Math.sin(angle) * radius * 0.85 };
+			});
+
+			ctx.save();
+			ctx.fillStyle = "#0b0a08eb";
 			ctx.beginPath();
-			ctx.ellipse(x, y, CELL * 0.75, CELL * 0.5, 0, 0, Math.PI * 2);
+			ctx.moveTo((points[0].x + points[13].x) / 2, (points[0].y + points[13].y) / 2);
+			points.forEach((point, i) => {
+				const next = points[(i + 1) % points.length];
+				ctx.quadraticCurveTo(point.x, point.y, (point.x + next.x) / 2, (point.y + next.y) / 2);
+			});
 			ctx.fill();
-			ctx.strokeStyle = "#ffd34d99";
-			ctx.lineWidth = 2;
-			ctx.setLineDash([6, 5]);
-			ctx.strokeRect(s.col * CELL + 3, s.row * CELL + 3, CELL * 2 - 6, CELL * 2 - 6);
-			ctx.setLineDash([]);
+
+			for (let i = 0; i < 4; i++) {
+				const angle = random() * Math.PI * 2;
+				const spread = CELL * (0.95 + random() * 0.3);
+				ctx.beginPath();
+				ctx.arc(x + Math.cos(angle) * spread * 1.2, y + Math.sin(angle) * spread * 0.85, 2 + random() * 4, 0, Math.PI * 2);
+				ctx.fill();
+			}
+
+			const shine = ctx.createRadialGradient(x - CELL * 0.2, y - CELL * 0.18, 1, x - CELL * 0.2, y - CELL * 0.18, CELL * 0.35);
+			shine.addColorStop(0, "#ffffff40");
+			shine.addColorStop(0.5, "#7a6aa022");
+			shine.addColorStop(1, "#ffffff00");
+			ctx.fillStyle = shine;
+			ctx.beginPath();
+			ctx.ellipse(x - CELL * 0.2, y - CELL * 0.18, CELL * 0.35, CELL * 0.18, -0.3, 0, Math.PI * 2);
+			ctx.fill();
+			ctx.restore();
 		});
 	}
 
