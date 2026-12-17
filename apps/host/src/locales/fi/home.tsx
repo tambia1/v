@@ -187,8 +187,6 @@ export const translation: Home = {
 		income: "+{{income}}/s",
 		time: "{{minutes}}:{{seconds}}",
 		sell: "Myy",
-		army: "Koko armeija",
-		box: "Aluevalinta",
 		cancel: "Peruuta",
 		place: "Napauta karttaa sijoittaaksesi: {{name}}",
 		constructing: "Rakennetaan: {{name}}",

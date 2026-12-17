@@ -117,12 +117,6 @@ export const PageGame = ({ era, nations, terrain, onWin }: Props) => {
 									<T>{lang.commander.sell}</T>
 								</S.Action>
 							)}
-							<S.Action $isActive={hud.isBoxMode} onClick={() => refGame.current?.setBoxMode(!hud.isBoxMode)}>
-								<T>{lang.commander.box}</T>
-							</S.Action>
-							<S.Action onClick={() => refGame.current?.selectArmy()}>
-								<T>{lang.commander.army}</T>
-							</S.Action>
 						</S.Actions>
 					</S.Status>
 

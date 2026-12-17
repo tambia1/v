@@ -135,7 +135,6 @@ export class Game {
 	private selectedUnits = new Set<number>();
 	private selectedId = 0;
 	private placing: BuildingType | null = null;
-	private isBoxMode = false;
 	private lastTap = { time: 0, id: 0 };
 
 	constructor({ board, era, nations, terrain, onChange }: Props) {
@@ -524,17 +523,6 @@ export class Game {
 		this.emit();
 	}
 
-	public setBoxMode(isBoxMode: boolean) {
-		this.isBoxMode = isBoxMode;
-		this.emit();
-	}
-
-	public selectArmy() {
-		this.selectedUnits = new Set(this.units.filter((u) => u.player === HUMAN).map((u) => u.id));
-		this.selectedId = 0;
-		this.emit();
-	}
-
 	public deselect() {
 		this.selectedUnits.clear();
 		this.selectedId = 0;
@@ -648,7 +636,7 @@ export class Game {
 
 				if (this.drag === "none" && distance(pointer.sx, pointer.sy, p.x, p.y) > TAP_DISTANCE) {
 					const isMouseSelect = pointer.type === "mouse" && pointer.button === 0;
-					this.drag = (this.isBoxMode || isMouseSelect) && !this.placing && !this.isInMinimap(pointer.sx, pointer.sy) ? "box" : "pan";
+					this.drag = isMouseSelect && !this.placing && !this.isInMinimap(pointer.sx, pointer.sy) ? "box" : "pan";
 				}
 
 				if (this.drag === "pan") {
@@ -788,8 +776,6 @@ export class Game {
 						.filter((u) => u.player === HUMAN && u.role === entity.role && u.x >= this.cam.x && u.x <= view.x && u.y >= this.cam.y && u.y <= view.y)
 						.map((u) => u.id),
 				);
-			} else if (selected.length > 0 && !this.selectedUnits.has(entity.id) && selected.every((u) => u.player === HUMAN) && this.isBoxMode) {
-				this.selectedUnits.add(entity.id);
 			} else {
 				this.selectedUnits = new Set([entity.id]);
 			}
@@ -1301,7 +1287,6 @@ export class Game {
 			construction: construction ? { type: construction.type, progress: construction.progress } : null,
 			placing: this.placing,
 			selection: this.getSelection(),
-			isBoxMode: this.isBoxMode,
 			result: this.result,
 			unitsCount: this.units.filter((u) => u.player === HUMAN).length,
 			enemyBuildings: this.buildings.filter((b) => b.player === ENEMY).length,
