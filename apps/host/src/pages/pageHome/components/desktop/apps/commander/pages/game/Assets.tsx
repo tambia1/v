@@ -9,6 +9,7 @@ const buildings = import.meta.glob<string>("../../assets/buildings/*.webp", { ea
 const maps = import.meta.glob<string>("../../assets/maps/*.webp", { eager: true, import: "default" });
 const terrains = import.meta.glob<string>("../../assets/terrains/*.webp", { eager: true, import: "default" });
 const directions = import.meta.glob<string>("../../assets/directions/*.webp", { eager: true, import: "default" });
+const animations = import.meta.glob<string>("../../assets/animations/*.webp", { eager: true, import: "default" });
 
 export const ARMY_FRAME = 96;
 export const BUILDING_FRAME = 160;
@@ -26,6 +27,10 @@ export const loadImages = (era: EraType, nations: NationType[], terrain: Terrain
 	armies: nations.map((nation) => UtilsImage.getImage(getArmyUrl(era, nation))),
 	directions: nations.map((nation) => {
 		const url = directions[`../../assets/directions/${era}-${nation}.webp`];
+		return url ? UtilsImage.getImage(url) : null;
+	}),
+	animations: nations.map((nation) => {
+		const url = animations[`../../assets/animations/${era}-${nation}.webp`];
 		return url ? UtilsImage.getImage(url) : null;
 	}),
 	explosionBig: UtilsImage.getImage(explosionBig),

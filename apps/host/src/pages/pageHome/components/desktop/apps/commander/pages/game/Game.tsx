@@ -41,6 +41,9 @@ export type Unit = {
 	heading: number;
 	cooldown: number;
 	targetId: number;
+	walk: number;
+	moving: number;
+	fireTime: number;
 };
 
 export type Building = {
@@ -98,6 +101,7 @@ const MINIMAP_WIDTH = 168;
 const MINIMAP_HEIGHT = (MINIMAP_WIDTH * MAP_ROWS) / MAP_COLS;
 const SHOT_SPEED = { bullet: 900, shell: 520, missile: 420, bomb: 0, torpedo: 220 };
 const DIRECTION_ROLES = 8;
+const ANIMATION_ROLES = 2;
 const DIRECTION_FRAMES = {
 	0: [2, 1],
 	1: [3, 1],
@@ -257,6 +261,9 @@ export class Game {
 			heading: player === HUMAN ? 0 : Math.PI,
 			cooldown: 0,
 			targetId: 0,
+			walk: 0,
+			moving: 1,
+			fireTime: 1,
 		};
 
 		this.units.push(unit);
@@ -959,6 +966,8 @@ export class Game {
 
 	private updateUnit(u: Unit, dt: number) {
 		u.cooldown -= dt;
+		u.moving += dt;
+		u.fireTime += dt;
 		const weapon = u.stats.weapon;
 		let target = u.targetId ? this.findEntity(u.targetId) : undefined;
 
@@ -995,6 +1004,17 @@ export class Game {
 				if (u.cooldown <= 0) {
 					u.cooldown = weapon.cooldown;
 					this.fire(u.player, u.x, u.stats.domain === "air" ? u.y - 20 : u.y, target, weapon);
+					u.fireTime = 0;
+
+					if (this.isAnimatedVehicle(u)) {
+						this.effects.push({
+							x: u.x + Math.cos(u.heading) * u.stats.size * 0.5,
+							y: u.y + Math.sin(u.heading) * u.stats.size * 0.3,
+							t: 0,
+							kind: "small",
+							size: 26,
+						});
+					}
 				}
 
 				if (u.stats.domain === "air") {
@@ -1080,6 +1100,19 @@ export class Game {
 			const step = Math.min(d, u.stats.speed * dt);
 			u.x += ((tx - u.x) / d) * step;
 			u.y += ((ty - u.y) / d) * step;
+			u.moving = 0;
+
+			if (this.isAnimatedVehicle(u) && Math.floor((u.walk + step) / 34) > Math.floor(u.walk / 34)) {
+				this.effects.push({
+					x: u.x - Math.cos(u.heading) * u.stats.size * 0.45,
+					y: u.y - Math.sin(u.heading) * u.stats.size * 0.3 + u.stats.size * 0.2,
+					t: 0,
+					kind: "small",
+					size: 18,
+				});
+			}
+
+			u.walk += step;
 
 			if (Math.abs(tx - u.x) > 1) {
 				u.facing = tx > u.x ? 1 : -1;
@@ -1499,6 +1532,11 @@ export class Game {
 		ctx.restore();
 	}
 
+	private isAnimatedVehicle(u: Unit) {
+		const index = ROLES.indexOf(u.role);
+		return !!this.images.directions[u.player] && index >= ANIMATION_ROLES && index < DIRECTION_ROLES;
+	}
+
 	private drawUnit(ctx: CanvasRenderingContext2D, u: Unit) {
 		const size = u.stats.size;
 		const isAir = u.stats.domain === "air";
@@ -1527,12 +1565,35 @@ export class Game {
 		}
 
 		const directions = this.images.directions[u.player];
+		const animations = this.images.animations[u.player];
+		const sector = (((Math.round(u.heading / (Math.PI / 4)) % 8) + 8) % 8) as keyof typeof DIRECTION_FRAMES;
+		const [column, flip] = DIRECTION_FRAMES[sector];
 
-		if (directions && index < DIRECTION_ROLES) {
-			const sector = (((Math.round(u.heading / (Math.PI / 4)) % 8) + 8) % 8) as keyof typeof DIRECTION_FRAMES;
-			const [column, flip] = DIRECTION_FRAMES[sector];
+		if (animations && index < ANIMATION_ROLES) {
+			const frame = u.fireTime < 0.25 ? 4 : u.moving < 0.15 ? Math.floor(u.walk / 7) % 4 : 1;
+			ctx.scale(flip, 1);
+			ctx.drawImage(animations, frame * ARMY_FRAME, (index * 5 + column) * ARMY_FRAME, ARMY_FRAME, ARMY_FRAME, -size / 2, -size / 2, size, size);
+		} else if (directions && index < DIRECTION_ROLES) {
+			const recoil = Math.max(0, 1 - u.fireTime / 0.15) * 5;
+			const bob = u.moving < 0.15 ? Math.sin(u.walk * 0.6) * 1.2 : 0;
+			ctx.translate(-Math.cos(u.heading) * recoil, -Math.sin(u.heading) * recoil * 0.6 + bob);
+			ctx.save();
 			ctx.scale(flip, 1);
 			ctx.drawImage(directions, column * ARMY_FRAME, index * ARMY_FRAME, ARMY_FRAME, ARMY_FRAME, -size / 2, -size / 2, size, size);
+			ctx.restore();
+
+			if (u.fireTime < 0.08) {
+				const fx = Math.cos(u.heading) * size * 0.5;
+				const fy = Math.sin(u.heading) * size * 0.32 - size * 0.08;
+				const flash = ctx.createRadialGradient(fx, fy, 0, fx, fy, size * 0.18);
+				flash.addColorStop(0, "#fffbe0");
+				flash.addColorStop(0.4, "#ffc23aee");
+				flash.addColorStop(1, "#ff6a0000");
+				ctx.fillStyle = flash;
+				ctx.beginPath();
+				ctx.arc(fx, fy, size * 0.18, 0, Math.PI * 2);
+				ctx.fill();
+			}
 		} else {
 			ctx.scale(u.facing, 1);
 			ctx.globalAlpha = u.role === "submarine" ? 0.75 : 1;
