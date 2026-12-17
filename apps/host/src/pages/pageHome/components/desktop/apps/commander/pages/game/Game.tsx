@@ -97,6 +97,17 @@ const TAP_DISTANCE = 8;
 const MINIMAP_WIDTH = 168;
 const MINIMAP_HEIGHT = (MINIMAP_WIDTH * MAP_ROWS) / MAP_COLS;
 const SHOT_SPEED = { bullet: 900, shell: 520, missile: 420, bomb: 0, torpedo: 220 };
+const DIRECTION_ROLES = 8;
+const DIRECTION_FRAMES = {
+	0: [2, 1],
+	1: [3, 1],
+	2: [4, 1],
+	3: [3, -1],
+	4: [2, -1],
+	5: [1, -1],
+	6: [0, 1],
+	7: [1, 1],
+} as const;
 
 export class Game {
 	private board: HTMLDivElement;
@@ -976,6 +987,10 @@ export class Game {
 				u.facing = pos.x > u.x ? 1 : -1;
 			}
 
+			if (u.stats.domain !== "air") {
+				u.heading = Math.atan2(pos.y - u.y, pos.x - u.x);
+			}
+
 			if (this.canHit(weapon, target, u.x, u.y)) {
 				if (u.cooldown <= 0) {
 					u.cooldown = weapon.cooldown;
@@ -1061,6 +1076,7 @@ export class Game {
 		const d = distance(u.x, u.y, tx, ty);
 
 		if (d > 0.5) {
+			u.heading = Math.atan2(ty - u.y, tx - u.x);
 			const step = Math.min(d, u.stats.speed * dt);
 			u.x += ((tx - u.x) / d) * step;
 			u.y += ((ty - u.y) / d) * step;
@@ -1510,9 +1526,18 @@ export class Game {
 			ctx.rotate(Math.sin(u.heading) * 0.35 * u.facing);
 		}
 
-		ctx.scale(u.facing, 1);
-		ctx.globalAlpha = u.role === "submarine" ? 0.75 : 1;
-		ctx.drawImage(sheet, index * ARMY_FRAME, 0, ARMY_FRAME, ARMY_FRAME, -size / 2, -size / 2, size, size);
+		const directions = this.images.directions[u.player];
+
+		if (directions && index < DIRECTION_ROLES) {
+			const sector = (((Math.round(u.heading / (Math.PI / 4)) % 8) + 8) % 8) as keyof typeof DIRECTION_FRAMES;
+			const [column, flip] = DIRECTION_FRAMES[sector];
+			ctx.scale(flip, 1);
+			ctx.drawImage(directions, column * ARMY_FRAME, index * ARMY_FRAME, ARMY_FRAME, ARMY_FRAME, -size / 2, -size / 2, size, size);
+		} else {
+			ctx.scale(u.facing, 1);
+			ctx.globalAlpha = u.role === "submarine" ? 0.75 : 1;
+			ctx.drawImage(sheet, index * ARMY_FRAME, 0, ARMY_FRAME, ARMY_FRAME, -size / 2, -size / 2, size, size);
+		}
 		ctx.restore();
 
 		if (u.hp < u.stats.hp || isSelected) {
