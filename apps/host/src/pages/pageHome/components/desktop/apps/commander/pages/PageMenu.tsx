@@ -6,8 +6,8 @@ import { T } from "@src/locales/T";
 import { useState } from "react";
 
 import { ERAS } from "./game/Game.data";
+import { PageCampaign } from "./PageCampaign";
 import * as S from "./PageMenu.styles";
-import { PageNation } from "./PageNation";
 
 export const PageMenu = () => {
 	const navigator = useNavigator();
@@ -15,8 +15,8 @@ export const PageMenu = () => {
 
 	const handleOnClickStart = () => {
 		navigator.pushPage(
-			<Navigator.Page name="nation" title={<T>{lang.commander.title}</T>}>
-				<PageNation era={ERAS[pageIndex]} />
+			<Navigator.Page name="campaign" title={<T>{lang.commander.eras[ERAS[pageIndex]]}</T>}>
+				<PageCampaign era={ERAS[pageIndex]} />
 			</Navigator.Page>,
 		);
 	};

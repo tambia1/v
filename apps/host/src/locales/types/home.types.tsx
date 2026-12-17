@@ -170,6 +170,7 @@ export type Home = {
 			spain: string;
 			china: string;
 			korea: string;
+			adiga: string;
 		};
 		buildings: {
 			headquarters: string;
@@ -196,8 +197,37 @@ export type Home = {
 		victory: string;
 		defeat: string;
 		playAgain: string;
-		exit: string;
 		hint: string;
+		regions: {
+			canada: string;
+			usa: string;
+			mexico: string;
+			southAmerica: string;
+			gb: string;
+			france: string;
+			spain: string;
+			germany: string;
+			italy: string;
+			scandinavia: string;
+			eastEurope: string;
+			russia: string;
+			adiga: string;
+			turkey: string;
+			middleEast: string;
+			africa: string;
+			india: string;
+			china: string;
+			korea: string;
+			japan: string;
+			oceania: string;
+		};
+		terrains: { farmland: string; forest: string; snow: string; jungle: string; mountains: string; desert: string };
+		chooseHome: string;
+		attack: string;
+		conquered: string;
+		worldConquered: string;
+		newCampaign: string;
+		backToMap: string;
 	};
 
 	speed: {

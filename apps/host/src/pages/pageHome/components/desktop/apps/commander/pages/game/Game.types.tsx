@@ -1,6 +1,39 @@
 export type EraType = "ww1" | "ww2" | "ww3";
 
-export type NationType = "usa" | "germany" | "gb" | "france" | "italy" | "russia" | "japan" | "turkey" | "spain" | "china" | "korea";
+export type NationType = "usa" | "germany" | "gb" | "france" | "italy" | "russia" | "japan" | "turkey" | "spain" | "china" | "korea" | "adiga";
+
+export type TerrainType = "farmland" | "forest" | "snow" | "jungle" | "mountains" | "desert";
+
+export type RegionType =
+	| "canada"
+	| "usa"
+	| "mexico"
+	| "southAmerica"
+	| "gb"
+	| "france"
+	| "spain"
+	| "germany"
+	| "italy"
+	| "scandinavia"
+	| "eastEurope"
+	| "russia"
+	| "adiga"
+	| "turkey"
+	| "middleEast"
+	| "africa"
+	| "india"
+	| "china"
+	| "korea"
+	| "japan"
+	| "oceania";
+
+export type Region = {
+	x: number;
+	y: number;
+	terrain: TerrainType;
+	army: NationType;
+	neighbors: RegionType[];
+};
 
 export type RoleType =
 	| "rifleman"

@@ -7,12 +7,14 @@ import { useTranslation } from "react-i18next";
 import { getArmyUrl, getBuildingsUrl } from "./game/Assets";
 import { Game } from "./game/Game";
 import { BUILDINGS, ROLES } from "./game/Game.data";
-import type { EraType, HudState, NationType, RoleType } from "./game/Game.types";
+import type { EraType, HudState, NationType, RoleType, TerrainType } from "./game/Game.types";
 import * as S from "./PageGame.styles";
 
 type Props = {
 	era: EraType;
 	nations: [NationType, NationType];
+	terrain: TerrainType;
+	onWin: () => void;
 };
 
 type Tab = "build" | "infantry" | "vehicles" | "air" | "navy";
@@ -26,7 +28,7 @@ const TAB_ROLES: Record<Exclude<Tab, "build">, RoleType[]> = {
 	navy: ["destroyer", "submarine"],
 };
 
-export const PageGame = ({ era, nations }: Props) => {
+export const PageGame = ({ era, nations, terrain, onWin }: Props) => {
 	const { t } = useTranslation();
 	const navigator = useNavigator();
 	const refBoard = useRef<HTMLDivElement>(null);
@@ -39,7 +41,7 @@ export const PageGame = ({ era, nations }: Props) => {
 		let game: Game | null = null;
 
 		if (refBoard.current) {
-			game = new Game({ board: refBoard.current, era, nations, onChange: setHud });
+			game = new Game({ board: refBoard.current, era, nations, terrain, onChange: setHud });
 			refGame.current = game;
 			game.start();
 		}
@@ -48,7 +50,15 @@ export const PageGame = ({ era, nations }: Props) => {
 			game?.stop();
 			refGame.current = null;
 		};
-	}, [era, nations, round]);
+	}, [era, nations, terrain, round]);
+
+	const result = hud?.result;
+
+	useEffect(() => {
+		if (result === "win") {
+			onWin();
+		}
+	}, [result, onWin]);
 
 	const armyUrl = getArmyUrl(era, nations[0]);
 	const buildingsUrl = getBuildingsUrl(era);
@@ -170,11 +180,13 @@ export const PageGame = ({ era, nations }: Props) => {
 						<T>{hud.result === "win" ? lang.commander.victory : lang.commander.defeat}</T>
 					</S.ResultTitle>
 					<S.ResultButtons>
-						<S.ResultButton onClick={() => setRound((value) => value + 1)}>
-							<T>{lang.commander.playAgain}</T>
-						</S.ResultButton>
-						<S.ResultButton onClick={() => navigator.goHome()}>
-							<T>{lang.commander.exit}</T>
+						{hud.result === "lose" && (
+							<S.ResultButton onClick={() => setRound((value) => value + 1)}>
+								<T>{lang.commander.playAgain}</T>
+							</S.ResultButton>
+						)}
+						<S.ResultButton onClick={() => navigator.popPage()}>
+							<T>{lang.commander.backToMap}</T>
 						</S.ResultButton>
 					</S.ResultButtons>
 				</S.Result>

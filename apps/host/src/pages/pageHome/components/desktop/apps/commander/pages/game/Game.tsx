@@ -17,11 +17,12 @@ import {
 	ROLE_STATS,
 	ROLES,
 	START_MONEY,
+	TERRAIN_MASKS,
 	UNIT_NAMES,
 	WORLD_HEIGHT,
 	WORLD_WIDTH,
 } from "./Game.data";
-import type { BuildingType, EraType, HudSelection, HudState, NationType, Order, RoleStats, RoleType, WeaponStats } from "./Game.types";
+import type { BuildingType, EraType, HudSelection, HudState, NationType, Order, RoleStats, RoleType, TerrainType, WeaponStats } from "./Game.types";
 import { cellCenter, distance, findPath, type Point, toCell } from "./Game.utils";
 
 export type Unit = {
@@ -85,6 +86,7 @@ type Props = {
 	board: HTMLDivElement;
 	era: EraType;
 	nations: [NationType, NationType];
+	terrain: TerrainType;
 	onChange: (state: HudState) => void;
 };
 
@@ -136,12 +138,12 @@ export class Game {
 	private isBoxMode = false;
 	private lastTap = { time: 0, id: 0 };
 
-	constructor({ board, era, nations, onChange }: Props) {
+	constructor({ board, era, nations, terrain, onChange }: Props) {
 		this.board = board;
 		this.era = era;
 		this.onChange = onChange;
-		this.mask = MAP_MASKS[era];
-		this.images = loadImages(era, nations);
+		this.mask = terrain === "farmland" ? MAP_MASKS[era] : TERRAIN_MASKS[terrain];
+		this.images = loadImages(era, nations, terrain);
 		this.fogCanvas.width = MAP_COLS;
 		this.fogCanvas.height = MAP_ROWS;
 
