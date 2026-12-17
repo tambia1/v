@@ -170,12 +170,12 @@ export const PageGame = ({ era, nations }: Props) => {
 						<T>{hud.result === "win" ? lang.commander.victory : lang.commander.defeat}</T>
 					</S.ResultTitle>
 					<S.ResultButtons>
-						<S.Action onClick={() => setRound((value) => value + 1)}>
+						<S.ResultButton onClick={() => setRound((value) => value + 1)}>
 							<T>{lang.commander.playAgain}</T>
-						</S.Action>
-						<S.Action onClick={() => navigator.goHome()}>
+						</S.ResultButton>
+						<S.ResultButton onClick={() => navigator.goHome()}>
 							<T>{lang.commander.exit}</T>
-						</S.Action>
+						</S.ResultButton>
 					</S.ResultButtons>
 				</S.Result>
 			)}

@@ -286,3 +286,7 @@ export const ResultButtons = styled.div`
 	display: flex;
 	gap: ${(props) => props.theme.size.size100};
 `;
+
+export const ResultButton = styled(Action)`
+	min-width: 12rem;
+`;
