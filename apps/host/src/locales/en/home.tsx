@@ -227,6 +227,8 @@ export const translation: Home = {
 		worldConquered: "The whole world is yours!",
 		newCampaign: "New campaign",
 		backToMap: "Back to map",
+		yours: "Your land",
+		notNeighbor: "Conquer a neighbouring region first",
 	},
 
 	speed: {

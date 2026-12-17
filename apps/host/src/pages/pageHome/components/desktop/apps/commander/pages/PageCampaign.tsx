@@ -39,13 +39,13 @@ export const PageCampaign = ({ era }: Props) => {
 	const handleOnClickRegion = (region: RegionType) => {
 		if (!campaign) {
 			setHome(region);
-		} else if (isAttackable(region)) {
+		} else {
 			setTarget(region);
 		}
 	};
 
 	const handleOnClickAttack = () => {
-		if (!campaign || !target) {
+		if (!campaign || !target || !isAttackable(target)) {
 			return;
 		}
 
@@ -113,12 +113,14 @@ export const PageCampaign = ({ era }: Props) => {
 						? t(lang.commander.chooseHome)
 						: isWorldConquered
 							? t(lang.commander.worldConquered)
-							: target
-								? `${t(lang.commander.regions[target])} · ${t(lang.commander.terrains[REGIONS[target].terrain])} · ${t(lang.commander.nations[REGIONS[target].army])}`
-								: t(lang.commander.conquered, { count: owned.length, total: REGION_LIST.length })}
+							: target && owned.includes(target)
+								? `${t(lang.commander.regions[target])} · ${t(lang.commander.yours)}`
+								: target
+									? `${t(lang.commander.regions[target])} · ${t(lang.commander.terrains[REGIONS[target].terrain])} · ${t(lang.commander.nations[REGIONS[target].army])}${isAttackable(target) ? "" : ` · ${t(lang.commander.notNeighbor)}`}`
+									: t(lang.commander.conquered, { count: owned.length, total: REGION_LIST.length })}
 				</S.BarText>
 
-				{campaign && target && (
+				{campaign && target && isAttackable(target) && (
 					<S.Button onClick={handleOnClickAttack}>
 						<T>{lang.commander.attack}</T>
 					</S.Button>

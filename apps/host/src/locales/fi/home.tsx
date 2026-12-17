@@ -227,6 +227,8 @@ export const translation: Home = {
 		worldConquered: "Koko maailma on sinun!",
 		newCampaign: "Uusi sotaretki",
 		backToMap: "Takaisin kartalle",
+		yours: "Omaa aluettasi",
+		notNeighbor: "Valloita ensin naapurialue",
 	},
 
 	speed: {

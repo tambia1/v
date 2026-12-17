@@ -70,7 +70,7 @@ export const Region = styled.button<{ $x: number; $y: number; $state: "owned" | 
 	font-family: inherit;
 	font-weight: inherit;
 	color: ${themeGame.ui.text};
-	cursor: ${(props) => (props.$state === "idle" || props.$state === "owned" ? "default" : "pointer")};
+	cursor: pointer;
 	opacity: ${(props) => (props.$state === "idle" ? 0.75 : 1)};
 
 	& > div:first-of-type {
@@ -112,6 +112,7 @@ export const Marker = styled.div<{ $url: string }>`
 `;
 
 export const RegionName = styled.div`
+	pointer-events: none;
 	margin-top: 0.2rem;
 	padding: 0 0.4rem;
 	border-radius: 0.4rem;

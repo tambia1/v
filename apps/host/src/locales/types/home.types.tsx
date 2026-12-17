@@ -227,6 +227,8 @@ export type Home = {
 		worldConquered: string;
 		newCampaign: string;
 		backToMap: string;
+		yours: string;
+		notNeighbor: string;
 	};
 
 	speed: {
