@@ -1181,6 +1181,10 @@ export const BASES = [
 ];
 
 export const OIL_SPOTS = [
+	{ col: 7, row: 14 },
+	{ col: 7, row: 26 },
+	{ col: 87, row: 14 },
+	{ col: 87, row: 26 },
 	{ col: 15, row: 7 },
 	{ col: 14, row: 32 },
 	{ col: 26, row: 20 },
