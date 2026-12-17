@@ -64,6 +64,8 @@ export const themeGame = {
 };
 
 export const Commander = styled.div`
+	position: relative;
+
 	@font-face {
 		font-family: "Oswald";
 		font-weight: normal;

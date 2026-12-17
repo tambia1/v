@@ -11,6 +11,17 @@ const terrains = import.meta.glob<string>("../../assets/terrains/*.webp", { eage
 const directions = import.meta.glob<string>("../../assets/directions/*.webp", { eager: true, import: "default" });
 const animations = import.meta.glob<string>("../../assets/animations/*.webp", { eager: true, import: "default" });
 
+export const ALL_IMAGES = [
+	...Object.values(armies),
+	...Object.values(buildings),
+	...Object.values(maps),
+	...Object.values(terrains),
+	...Object.values(directions),
+	...Object.values(animations),
+	explosionBig,
+	explosionSmall,
+];
+
 export const ARMY_FRAME = 96;
 export const BUILDING_FRAME = 160;
 
