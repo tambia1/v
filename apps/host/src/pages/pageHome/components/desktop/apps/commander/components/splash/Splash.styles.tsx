@@ -25,9 +25,9 @@ export const Splash = styled.div`
 export const ProgressContainer = styled.div``;
 
 export const Progress = styled(ProgressComponent)<{ percent: number }>`
-	border: 1px solid ${themeGame.button.active.edge};
+	border: 1px solid #ffffff;
 
 	& ${ProgressValue} {
-		background-color: ${themeGame.button.active.glow};
+		background-color: #ffffff;
 	}
 `;
