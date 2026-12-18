@@ -53,7 +53,7 @@ export const PageCampaign = ({ era }: Props) => {
 
 		navigator.pushPage(
 			<Navigator.Page name="game" title={<T>{lang.commander.regions[target]}</T>}>
-				<PageGame era={era} nations={[campaign.army, region.army]} terrain={region.terrain} onWin={() => conquer(era, target)} />
+				<PageGame era={era} nations={[campaign.army, region.army]} region={target} onWin={() => conquer(era, target)} />
 			</Navigator.Page>,
 		);
 

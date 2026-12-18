@@ -200,7 +200,7 @@ export const translation: Home = {
 			canada: "Kanada",
 			usa: "Yhdysvallat",
 			southAmerica: "Etelä-Amerikka",
-			gb: "Britannia",
+			gb: "Iso-Britannia",
 			france: "Ranska",
 			spain: "Espanja",
 			germany: "Saksa",

@@ -26,10 +26,28 @@ export type RegionType =
 	| "japan"
 	| "oceania";
 
+export type LayoutType = "coast" | "river" | "lakes" | "island" | "islands" | "peninsula" | "bay";
+
+export type BiomeType = "temperate" | "snow" | "jungle" | "desert";
+
+export type Spot = { col: number; row: number };
+
+export type GameMap = {
+	cols: number;
+	rows: number;
+	cells: string[];
+	bases: Spot[];
+	oilSpots: Spot[];
+	road: Spot[];
+	seed: number;
+};
+
 export type Region = {
 	x: number;
 	y: number;
 	terrain: TerrainType;
+	size: [number, number];
+	layout: LayoutType;
 	army: NationType;
 	neighbors: RegionType[];
 };

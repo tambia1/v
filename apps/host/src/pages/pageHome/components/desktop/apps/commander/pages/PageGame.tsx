@@ -7,13 +7,13 @@ import { useTranslation } from "react-i18next";
 import { getArmyUrl, getBuildingsUrl } from "./game/Assets";
 import { Game } from "./game/Game";
 import { BUILDINGS, ROLES } from "./game/Game.data";
-import type { EraType, HudState, NationType, RoleType, TerrainType } from "./game/Game.types";
+import type { EraType, HudState, NationType, RegionType, RoleType } from "./game/Game.types";
 import * as S from "./PageGame.styles";
 
 type Props = {
 	era: EraType;
 	nations: [NationType, NationType];
-	terrain: TerrainType;
+	region: RegionType;
 	onWin: () => void;
 };
 
@@ -28,7 +28,7 @@ const TAB_ROLES: Record<Exclude<Tab, "build">, RoleType[]> = {
 	navy: ["destroyer", "submarine"],
 };
 
-export const PageGame = ({ era, nations, terrain, onWin }: Props) => {
+export const PageGame = ({ era, nations, region, onWin }: Props) => {
 	const { t } = useTranslation();
 	const navigator = useNavigator();
 	const refBoard = useRef<HTMLDivElement>(null);
@@ -41,7 +41,7 @@ export const PageGame = ({ era, nations, terrain, onWin }: Props) => {
 		let game: Game | null = null;
 
 		if (refBoard.current) {
-			game = new Game({ board: refBoard.current, era, nations, terrain, onChange: setHud });
+			game = new Game({ board: refBoard.current, era, nations, region, onChange: setHud });
 			refGame.current = game;
 			game.start();
 		}
@@ -50,7 +50,7 @@ export const PageGame = ({ era, nations, terrain, onWin }: Props) => {
 			game?.stop();
 			refGame.current = null;
 		};
-	}, [era, nations, terrain, round]);
+	}, [era, nations, region, round]);
 
 	const result = hud?.result;
 
