@@ -28,6 +28,7 @@ export const Logo = styled.div`
 	background-size: contain;
 	background-repeat: no-repeat;
 	background-position: center;
+	filter: invert(1);
 	width: 8rem;
 	height: 8rem;
 `;
