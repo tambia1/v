@@ -1,5 +1,5 @@
 import type { Game, Unit } from "./Game";
-import { BUILDING_STATS, CELL, MAP_COLS, MAP_ROWS, OIL_SPOTS, ROLES } from "./Game.data";
+import { BUILDING_STATS, CELL, ROLES } from "./Game.data";
 import type { BuildingType, RoleType } from "./Game.types";
 import { distance } from "./Game.utils";
 
@@ -113,16 +113,19 @@ export class Ai {
 		}
 
 		if (type === "oilDerrick") {
-			const spots = OIL_SPOTS.filter((s) => this.game.canPlace(this.player, type, s.col, s.row)).sort(
-				(a, b) => distance(a.col, a.row, hq.col, hq.row) - distance(b.col, b.row, hq.col, hq.row),
-			);
+			const spots = this.game
+				.getOilSpots()
+				.filter((s) => this.game.canPlace(this.player, type, s.col, s.row))
+				.sort((a, b) => distance(a.col, a.row, hq.col, hq.row) - distance(b.col, b.row, hq.col, hq.row));
 			return spots[0] ?? null;
 		}
 
 		const options: { col: number; row: number; score: number }[] = [];
 
-		for (let row = 0; row < MAP_ROWS - 1; row++) {
-			for (let col = 0; col < MAP_COLS - 1; col++) {
+		const { cols, rows } = this.game.getSize();
+
+		for (let row = 0; row < rows - 1; row++) {
+			for (let col = 0; col < cols - 1; col++) {
 				if (this.game.canPlace(this.player, type, col, row)) {
 					const d = distance(col, row, hq.col, hq.row);
 					const isDefense = type === "bunker" || type === "antiAirSite";

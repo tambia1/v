@@ -16,8 +16,8 @@ export const findPath = (cols: number, rows: number, isOpen: (c: number, r: numb
 		let best = -1;
 		let bestD = Infinity;
 
-		for (let r = Math.max(0, to.y - 4); r <= Math.min(rows - 1, to.y + 4); r++) {
-			for (let c = Math.max(0, to.x - 4); c <= Math.min(cols - 1, to.x + 4); c++) {
+		for (let r = Math.max(0, to.y - 8); r <= Math.min(rows - 1, to.y + 8); r++) {
+			for (let c = Math.max(0, to.x - 8); c <= Math.min(cols - 1, to.x + 8); c++) {
 				const d = Math.hypot(c - to.x, r - to.y) + Math.hypot(c - from.x, r - from.y) * 0.01;
 
 				if (isOpen(c, r) && d < bestD) {

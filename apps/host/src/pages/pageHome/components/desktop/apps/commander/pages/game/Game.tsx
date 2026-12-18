@@ -3,26 +3,22 @@ import { GameEngine } from "@src/utils/GameEngine";
 import { Ai } from "./Ai";
 import { ARMY_FRAME, BUILDING_FRAME, type Images, loadImages } from "./Assets";
 import {
-	BASES,
 	BUILD_RADIUS,
 	BUILDING_STATS,
 	BUILDINGS,
 	CELL,
 	ERA_MODS,
-	MAP_COLS,
-	MAP_MASKS,
-	MAP_ROWS,
 	MAX_QUEUE,
-	OIL_SPOTS,
+	REGIONS,
 	ROLE_STATS,
 	ROLES,
 	START_MONEY,
-	TERRAIN_MASKS,
+	TERRAIN_STYLES,
 	UNIT_NAMES,
-	WORLD_HEIGHT,
-	WORLD_WIDTH,
 } from "./Game.data";
-import type { BuildingType, EraType, HudSelection, HudState, NationType, Order, RoleStats, RoleType, TerrainType, WeaponStats } from "./Game.types";
+import { generateMap } from "./Game.map";
+import { renderMinimap, renderTerrain } from "./Game.terrain";
+import type { BuildingType, EraType, GameMap, HudSelection, HudState, NationType, Order, RegionType, RoleStats, RoleType, WeaponStats } from "./Game.types";
 import { cellCenter, distance, findPath, type Point, toCell } from "./Game.utils";
 
 export type Unit = {
@@ -85,11 +81,13 @@ type Effect = { x: number; y: number; t: number; kind: "big" | "small"; size: nu
 
 type Entity = Unit | Building;
 
+type Mover = "infantry" | "vehicle" | "ship";
+
 type Props = {
 	board: HTMLDivElement;
 	era: EraType;
 	nations: [NationType, NationType];
-	terrain: TerrainType;
+	region: RegionType;
 	onChange: (state: HudState) => void;
 };
 
@@ -98,7 +96,7 @@ const HUMAN = 0;
 const ENEMY = 1;
 const TAP_DISTANCE = 8;
 const MINIMAP_WIDTH = 168;
-const MINIMAP_HEIGHT = (MINIMAP_WIDTH * MAP_ROWS) / MAP_COLS;
+const TERRAIN_SPEED: Record<string, number> = { "=": 1.3, b: 1.3, T: 0.6, f: 0.85 };
 const SHOT_SPEED = { bullet: 900, shell: 520, missile: 420, bomb: 0, torpedo: 220 };
 const DIRECTION_ROLES = 8;
 const ANIMATION_ROLES = 2;
@@ -125,8 +123,15 @@ export class Game {
 	private fogCanvas = document.createElement("canvas");
 	private ai: Ai;
 
-	private mask: string[];
-	private occupied = new Int32Array(MAP_COLS * MAP_ROWS);
+	private map: GameMap;
+	private cols: number;
+	private rows: number;
+	private worldWidth: number;
+	private worldHeight: number;
+	private minimapHeight: number;
+	private terrain: HTMLCanvasElement | null = null;
+	private minimap: HTMLCanvasElement | null = null;
+	private occupied: Int32Array;
 	private players: Player[];
 	private units: Unit[] = [];
 	private buildings: Building[] = [];
@@ -152,20 +157,26 @@ export class Game {
 	private placing: BuildingType | null = null;
 	private lastTap = { time: 0, id: 0 };
 
-	constructor({ board, era, nations, terrain, onChange }: Props) {
+	constructor({ board, era, nations, region, onChange }: Props) {
 		this.board = board;
 		this.era = era;
 		this.onChange = onChange;
-		this.mask = terrain === "farmland" ? MAP_MASKS[era] : TERRAIN_MASKS[terrain];
-		this.images = loadImages(era, nations, terrain);
-		this.fogCanvas.width = MAP_COLS;
-		this.fogCanvas.height = MAP_ROWS;
+		this.map = generateMap(region);
+		this.cols = this.map.cols;
+		this.rows = this.map.rows;
+		this.worldWidth = this.cols * CELL;
+		this.worldHeight = this.rows * CELL;
+		this.minimapHeight = (MINIMAP_WIDTH * this.rows) / this.cols;
+		this.occupied = new Int32Array(this.cols * this.rows);
+		this.images = loadImages(era, nations, TERRAIN_STYLES[REGIONS[region].terrain].biome);
+		this.fogCanvas.width = this.cols;
+		this.fogCanvas.height = this.rows;
 
 		this.players = nations.map((nation) => ({
 			nation,
 			money: START_MONEY,
-			visible: new Uint8Array(MAP_COLS * MAP_ROWS),
-			explored: new Uint8Array(MAP_COLS * MAP_ROWS),
+			visible: new Uint8Array(this.cols * this.rows),
+			explored: new Uint8Array(this.cols * this.rows),
 		}));
 
 		this.ai = new Ai(this, ENEMY);
@@ -192,7 +203,7 @@ export class Game {
 		this.initBases();
 		this.resize();
 		this.setZoom(Math.min(1.2, Math.max(0.7, Math.min(this.viewWidth, this.viewHeight) / 420)));
-		this.centerOn(cellCenter(BASES[HUMAN].col + 4), cellCenter(BASES[HUMAN].row));
+		this.centerOn(cellCenter(this.map.bases[HUMAN].col + 4), cellCenter(this.map.bases[HUMAN].row));
 		this.initInput();
 
 		this.resizeObserver = new ResizeObserver(() => this.resize());
@@ -212,7 +223,7 @@ export class Game {
 	}
 
 	private initBases() {
-		BASES.forEach((base, player) => {
+		this.map.bases.forEach((base, player) => {
 			this.addBuilding(player, "headquarters", base.col, base.row, 1);
 
 			const dir = player === HUMAN ? 1 : -1;
@@ -290,7 +301,7 @@ export class Game {
 
 		this.buildings.push(building);
 		this.forFootprint(col, row, (c, r) => {
-			this.occupied[r * MAP_COLS + c] = building.id;
+			this.occupied[r * this.cols + c] = building.id;
 		});
 
 		return building;
@@ -304,16 +315,34 @@ export class Game {
 		}
 	}
 
+	private cellAt(c: number, r: number) {
+		return this.map.cells[r]?.[c] ?? "^";
+	}
+
 	private isWater(c: number, r: number) {
-		return this.mask[r]?.[c] === "~";
+		return this.cellAt(c, r) === "~";
+	}
+
+	private moverOf(stats: RoleStats): Mover {
+		return stats.domain === "water" ? "ship" : stats.armor === "infantry" ? "infantry" : "vehicle";
+	}
+
+	private canEnter(mover: Mover, c: number, r: number) {
+		const cell = this.cellAt(c, r);
+
+		if (mover === "ship") {
+			return cell === "~" || cell === "b";
+		}
+
+		return cell !== "~" && cell !== "^" && (cell !== "T" || mover === "infantry");
 	}
 
 	private isInside(c: number, r: number) {
-		return c >= 0 && r >= 0 && c < MAP_COLS && r < MAP_ROWS;
+		return c >= 0 && r >= 0 && c < this.cols && r < this.rows;
 	}
 
-	private isOpenFor(domain: "land" | "water") {
-		return (c: number, r: number) => this.isInside(c, r) && this.occupied[r * MAP_COLS + c] === 0 && this.isWater(c, r) === (domain === "water");
+	private isOpenFor(mover: Mover) {
+		return (c: number, r: number) => this.isInside(c, r) && this.occupied[r * this.cols + c] === 0 && this.canEnter(mover, c, r);
 	}
 
 	private buildingCenter(b: Building) {
@@ -357,12 +386,20 @@ export class Game {
 		return enemy ? this.buildingCenter(enemy) : null;
 	}
 
+	public getOilSpots() {
+		return this.map.oilSpots;
+	}
+
+	public getSize() {
+		return { cols: this.cols, rows: this.rows };
+	}
+
 	public getNearestWater(x: number, y: number) {
 		let best: Point | null = null;
 		let bestD = Infinity;
 
-		for (let r = 0; r < MAP_ROWS; r++) {
-			for (let c = 0; c < MAP_COLS; c++) {
+		for (let r = 0; r < this.rows; r++) {
+			for (let c = 0; c < this.cols; c++) {
 				if (this.isWater(c, r)) {
 					const d = distance(x, y, cellCenter(c), cellCenter(r));
 
@@ -399,7 +436,7 @@ export class Game {
 	}
 
 	public canPlace(player: number, type: BuildingType, col: number, row: number) {
-		if (col < 0 || row < 0 || col + 1 >= MAP_COLS || row + 1 >= MAP_ROWS) {
+		if (col < 0 || row < 0 || col + 1 >= this.cols || row + 1 >= this.rows) {
 			return false;
 		}
 
@@ -407,7 +444,7 @@ export class Game {
 		let blocked = false;
 
 		this.forFootprint(col, row, (c, r) => {
-			if (this.occupied[r * MAP_COLS + c] !== 0) blocked = true;
+			if (this.occupied[r * this.cols + c] !== 0 || "T^b".includes(this.cellAt(c, r))) blocked = true;
 			if (this.isWater(c, r)) water++;
 		});
 
@@ -419,8 +456,8 @@ export class Game {
 			return false;
 		}
 
-		const isOilSpot = OIL_SPOTS.some((s) => s.col === col && s.row === row);
-		const touchesOil = OIL_SPOTS.some((s) => Math.abs(s.col - col) < 2 && Math.abs(s.row - row) < 2);
+		const isOilSpot = this.map.oilSpots.some((s) => s.col === col && s.row === row);
+		const touchesOil = this.map.oilSpots.some((s) => Math.abs(s.col - col) < 2 && Math.abs(s.row - row) < 2);
 
 		if (type === "oilDerrick" ? !isOilSpot : touchesOil) {
 			return false;
@@ -445,7 +482,7 @@ export class Game {
 	private pushUnitsOutOf(col: number, row: number) {
 		this.units.forEach((u) => {
 			if (u.stats.domain === "land" && toCell(u.x) >= col && toCell(u.x) <= col + 1 && toCell(u.y) >= row && toCell(u.y) <= row + 1) {
-				const spot = this.findFreeCell(u.x, u.y, "land");
+				const spot = this.findFreeCell(u.x, u.y, this.moverOf(u.stats));
 
 				if (spot) {
 					u.x = spot.x;
@@ -490,8 +527,8 @@ export class Game {
 		});
 	}
 
-	public findFreeCell(x: number, y: number, domain: "land" | "water") {
-		const isOpen = this.isOpenFor(domain);
+	public findFreeCell(x: number, y: number, mover: Mover) {
+		const isOpen = this.isOpenFor(mover);
 		const cc = toCell(x);
 		const cr = toCell(y);
 
@@ -551,7 +588,7 @@ export class Game {
 	private removeBuilding(b: Building) {
 		this.buildings = this.buildings.filter((x) => x !== b);
 		this.forFootprint(b.col, b.row, (c, r) => {
-			this.occupied[r * MAP_COLS + c] = 0;
+			this.occupied[r * this.cols + c] = 0;
 		});
 	}
 
@@ -573,7 +610,7 @@ export class Game {
 	}
 
 	private minZoom() {
-		return Math.max(this.viewWidth / WORLD_WIDTH, this.viewHeight / WORLD_HEIGHT);
+		return Math.max(this.viewWidth / this.worldWidth, this.viewHeight / this.worldHeight);
 	}
 
 	private setZoom(zoom: number) {
@@ -582,8 +619,8 @@ export class Game {
 	}
 
 	private clampCamera() {
-		this.cam.x = Math.max(0, Math.min(WORLD_WIDTH - this.viewWidth / this.cam.zoom, this.cam.x));
-		this.cam.y = Math.max(0, Math.min(WORLD_HEIGHT - this.viewHeight / this.cam.zoom, this.cam.y));
+		this.cam.x = Math.max(0, Math.min(this.worldWidth - this.viewWidth / this.cam.zoom, this.cam.x));
+		this.cam.y = Math.max(0, Math.min(this.worldHeight - this.viewHeight / this.cam.zoom, this.cam.y));
 	}
 
 	private centerOn(x: number, y: number) {
@@ -602,7 +639,7 @@ export class Game {
 	}
 
 	private isInMinimap(x: number, y: number) {
-		return x >= 8 && x <= 8 + MINIMAP_WIDTH && y >= 8 && y <= 8 + MINIMAP_HEIGHT;
+		return x >= 8 && x <= 8 + MINIMAP_WIDTH && y >= 8 && y <= 8 + this.minimapHeight;
 	}
 
 	private initInput() {
@@ -721,7 +758,7 @@ export class Game {
 	}
 
 	private minimapJump(x: number, y: number) {
-		this.centerOn(((x - 8) / MINIMAP_WIDTH) * WORLD_WIDTH, ((y - 8) / MINIMAP_HEIGHT) * WORLD_HEIGHT);
+		this.centerOn(((x - 8) / MINIMAP_WIDTH) * this.worldWidth, ((y - 8) / this.minimapHeight) * this.worldHeight);
 	}
 
 	private boxSelect(sx: number, sy: number, ex: number, ey: number) {
@@ -737,11 +774,11 @@ export class Game {
 	}
 
 	private isVisibleToHuman(x: number, y: number) {
-		return this.players[HUMAN].visible[toCell(y) * MAP_COLS + toCell(x)] === 1;
+		return this.players[HUMAN].visible[toCell(y) * this.cols + toCell(x)] === 1;
 	}
 
 	private isExploredByHuman(col: number, row: number) {
-		return this.players[HUMAN].explored[row * MAP_COLS + col] === 1;
+		return this.players[HUMAN].explored[row * this.cols + col] === 1;
 	}
 
 	private entityAt(x: number, y: number) {
@@ -909,8 +946,9 @@ export class Game {
 
 	private spawnUnit(b: Building, role: RoleType) {
 		const center = this.buildingCenter(b);
-		const domain = ROLE_STATS[role].domain;
-		const spot = domain === "air" ? center : this.findFreeCell(center.x + (b.player === HUMAN ? CELL * 1.5 : -CELL * 1.5), center.y + CELL, domain);
+		const stats = ROLE_STATS[role];
+		const spot =
+			stats.domain === "air" ? center : this.findFreeCell(center.x + (b.player === HUMAN ? CELL * 1.5 : -CELL * 1.5), center.y + CELL, this.moverOf(stats));
 
 		if (spot) {
 			this.addUnit(b.player, role, spot.x, spot.y);
@@ -1057,15 +1095,15 @@ export class Game {
 			return true;
 		}
 
-		const domain = u.stats.domain === "water" ? "water" : "land";
-		const goal = toCell(y) * MAP_COLS + toCell(x);
+		const mover = this.moverOf(u.stats);
+		const goal = toCell(y) * this.cols + toCell(x);
 		u.repath -= dt;
 
 		if ((u.pathTo !== goal && u.repath < 2.2) || u.pathTo === -1 || u.repath <= 0) {
-			const isOpen = this.isOpenFor(domain);
+			const isOpen = this.isOpenFor(mover);
 			u.path = findPath(
-				MAP_COLS,
-				MAP_ROWS,
+				this.cols,
+				this.rows,
 				(c, r) => isOpen(c, r) || (c === toCell(u.x) && r === toCell(u.y)),
 				{ x: toCell(u.x), y: toCell(u.y) },
 				{ x: toCell(x), y: toCell(y) },
@@ -1079,13 +1117,13 @@ export class Game {
 
 		if (u.path.length > 0) {
 			const next = u.path[0];
-			tx = u.path.length === 1 && this.isOpenFor(domain)(toCell(x), toCell(y)) ? x : cellCenter(next.x);
-			ty = u.path.length === 1 && this.isOpenFor(domain)(toCell(x), toCell(y)) ? y : cellCenter(next.y);
+			tx = u.path.length === 1 && this.isOpenFor(mover)(toCell(x), toCell(y)) ? x : cellCenter(next.x);
+			ty = u.path.length === 1 && this.isOpenFor(mover)(toCell(x), toCell(y)) ? y : cellCenter(next.y);
 
 			if (distance(u.x, u.y, tx, ty) < 4) {
 				u.path.shift();
 			}
-		} else if (!this.isOpenFor(domain)(toCell(x), toCell(y))) {
+		} else if (!this.isOpenFor(mover)(toCell(x), toCell(y))) {
 			if (u.order.type === "move" || u.order.type === "attackMove") {
 				u.order = { type: "idle" };
 			}
@@ -1097,7 +1135,7 @@ export class Game {
 
 		if (d > 0.5) {
 			u.heading = Math.atan2(ty - u.y, tx - u.x);
-			const step = Math.min(d, u.stats.speed * dt);
+			const step = Math.min(d, u.stats.speed * (TERRAIN_SPEED[this.cellAt(toCell(u.x), toCell(u.y))] ?? 1) * dt);
 			u.x += ((tx - u.x) / d) * step;
 			u.y += ((ty - u.y) / d) * step;
 			u.moving = 0;
@@ -1134,8 +1172,8 @@ export class Game {
 		u.heading += Math.max(-turn * dt, Math.min(turn * dt, isCircling && d < 60 ? turn * dt : diff));
 		u.x += Math.cos(u.heading) * u.stats.speed * dt;
 		u.y += Math.sin(u.heading) * u.stats.speed * dt;
-		u.x = Math.max(20, Math.min(WORLD_WIDTH - 20, u.x));
-		u.y = Math.max(40, Math.min(WORLD_HEIGHT - 20, u.y));
+		u.x = Math.max(20, Math.min(this.worldWidth - 20, u.x));
+		u.y = Math.max(40, Math.min(this.worldHeight - 20, u.y));
 		u.facing = Math.cos(u.heading) >= 0 ? 1 : -1;
 	}
 
@@ -1171,7 +1209,7 @@ export class Game {
 	}
 
 	private nudge(u: Unit, dx: number, dy: number) {
-		const isOpen = this.isOpenFor(u.stats.domain === "water" ? "water" : "land");
+		const isOpen = this.isOpenFor(this.moverOf(u.stats));
 
 		if (isOpen(toCell(u.x + dx), toCell(u.y + dy))) {
 			u.x += dx;
@@ -1266,8 +1304,8 @@ export class Game {
 				for (let r = cr - sight; r <= cr + sight; r++) {
 					for (let c = cc - sight; c <= cc + sight; c++) {
 						if (this.isInside(c, r) && (c - cc) ** 2 + (r - cr) ** 2 <= sight * sight) {
-							player.visible[r * MAP_COLS + c] = 1;
-							player.explored[r * MAP_COLS + c] = 1;
+							player.visible[r * this.cols + c] = 1;
+							player.explored[r * this.cols + c] = 1;
 						}
 					}
 				}
@@ -1288,10 +1326,10 @@ export class Game {
 			return;
 		}
 
-		const data = ctx.createImageData(MAP_COLS, MAP_ROWS);
+		const data = ctx.createImageData(this.cols, this.rows);
 		const human = this.players[HUMAN];
 
-		for (let i = 0; i < MAP_COLS * MAP_ROWS; i++) {
+		for (let i = 0; i < this.cols * this.rows; i++) {
 			data.data[i * 4 + 3] = human.visible[i] ? 0 : human.explored[i] ? 130 : 245;
 		}
 
@@ -1398,7 +1436,12 @@ export class Game {
 		ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
 		ctx.setTransform(z, 0, 0, z, -this.cam.x * z, -this.cam.y * z);
 
-		ctx.drawImage(this.images.map, 0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+		this.prepareTerrain();
+
+		if (this.terrain) {
+			ctx.drawImage(this.terrain, 0, 0, this.worldWidth, this.worldHeight);
+		}
+
 		this.drawOilSpots(ctx);
 
 		if (this.placing) {
@@ -1417,7 +1460,7 @@ export class Game {
 		this.drawEffects(ctx);
 
 		ctx.imageSmoothingEnabled = true;
-		ctx.drawImage(this.fogCanvas, 0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+		ctx.drawImage(this.fogCanvas, 0, 0, this.worldWidth, this.worldHeight);
 
 		this.drawMarker(ctx);
 		this.drawPlacement(ctx);
@@ -1427,8 +1470,19 @@ export class Game {
 		this.drawMinimap(ctx);
 	}
 
+	private prepareTerrain() {
+		const { ground, props } = this.images;
+
+		if (this.terrain || !ground.complete || !props.complete || !ground.naturalWidth || !props.naturalWidth) {
+			return;
+		}
+
+		this.terrain = renderTerrain(this.map, ground, props);
+		this.minimap = renderMinimap(this.terrain, MINIMAP_WIDTH, this.minimapHeight);
+	}
+
 	private drawOilSpots(ctx: CanvasRenderingContext2D) {
-		OIL_SPOTS.forEach((s) => {
+		this.map.oilSpots.forEach((s) => {
 			if (this.buildings.some((b) => b.col === s.col && b.row === s.row)) {
 				return;
 			}
@@ -1479,8 +1533,8 @@ export class Game {
 	private drawBuildArea(ctx: CanvasRenderingContext2D) {
 		ctx.fillStyle = "#ffffff18";
 
-		for (let r = 0; r < MAP_ROWS; r++) {
-			for (let c = 0; c < MAP_COLS; c++) {
+		for (let r = 0; r < this.rows; r++) {
+			for (let c = 0; c < this.cols; c++) {
 				if (this.buildings.some((b) => b.player === HUMAN && Math.max(Math.abs(b.col - c), Math.abs(b.row - r)) <= BUILD_RADIUS)) {
 					ctx.fillRect(c * CELL, r * CELL, CELL, CELL);
 				}
@@ -1750,13 +1804,15 @@ export class Game {
 	private drawMinimap(ctx: CanvasRenderingContext2D) {
 		const x = 8;
 		const y = 8;
-		const sx = MINIMAP_WIDTH / WORLD_WIDTH;
-		const sy = MINIMAP_HEIGHT / WORLD_HEIGHT;
+		const sx = MINIMAP_WIDTH / this.worldWidth;
+		const sy = this.minimapHeight / this.worldHeight;
 
 		ctx.save();
 		ctx.fillStyle = "#000000aa";
-		ctx.fillRect(x - 3, y - 3, MINIMAP_WIDTH + 6, MINIMAP_HEIGHT + 6);
-		ctx.drawImage(this.images.map, x, y, MINIMAP_WIDTH, MINIMAP_HEIGHT);
+		ctx.fillRect(x - 3, y - 3, MINIMAP_WIDTH + 6, this.minimapHeight + 6);
+		if (this.minimap) {
+			ctx.drawImage(this.minimap, x, y, MINIMAP_WIDTH, this.minimapHeight);
+		}
 
 		this.buildings.forEach((b) => {
 			if (b.player === HUMAN || this.isExploredByHuman(b.col, b.row)) {
@@ -1773,7 +1829,7 @@ export class Game {
 		});
 
 		ctx.imageSmoothingEnabled = true;
-		ctx.drawImage(this.fogCanvas, x, y, MINIMAP_WIDTH, MINIMAP_HEIGHT);
+		ctx.drawImage(this.fogCanvas, x, y, MINIMAP_WIDTH, this.minimapHeight);
 
 		ctx.strokeStyle = "#ffffff";
 		ctx.lineWidth = 1;
