@@ -12,15 +12,19 @@ type Props = {
 
 export const Splash = ({ onFinish }: Props) => {
 	const refSplash = useRef(null);
+	const refLogo = useRef(null);
 	const refProgress = useRef(null);
 	const animationSplash = useAnimation(refSplash);
+	const animationLogo = useAnimation(refLogo);
 	const animationProgress = useAnimation(refProgress);
 	const [progress, setProgress] = useState(0);
 
 	useLayoutEffect(() => {
 		const start = async () => {
+			animationLogo.play("hide");
 			animationProgress.play("hide");
 
+			await animationLogo.play("appear");
 			await animationProgress.play("appear");
 
 			const timeStart = Date.now();
@@ -44,10 +48,11 @@ export const Splash = ({ onFinish }: Props) => {
 		};
 
 		start();
-	}, [animationSplash.play, animationProgress.play, onFinish]);
+	}, [animationSplash.play, animationLogo.play, animationProgress.play, onFinish]);
 
 	return (
 		<S.Splash ref={refSplash}>
+			<S.Logo ref={refLogo} aria-label="logo" />
 			<S.ProgressContainer ref={refProgress}>
 				<S.Progress percent={progress} ariaLabel="progress" />
 			</S.ProgressContainer>
