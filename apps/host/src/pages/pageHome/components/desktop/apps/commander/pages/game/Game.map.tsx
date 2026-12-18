@@ -1,4 +1,4 @@
-import { MAP_SIZES, REGIONS, TERRAIN_STYLES } from "./Game.data";
+import { REGIONS, TERRAIN_STYLES } from "./Game.data";
 import type { GameMap, RegionType, Spot } from "./Game.types";
 
 export const createRandom = (seed: number) => {
@@ -34,35 +34,57 @@ const hash = (text: string) => text.split("").reduce((h, ch) => Math.imul(h ^ ch
 const isPlain = (cell: string | undefined) => cell === "." || cell === "," || cell === "s";
 
 export const generateMap = (region: RegionType): GameMap => {
-	const { terrain, size, water } = REGIONS[region];
+	const { terrain, size, layout } = REGIONS[region];
 	const style = TERRAIN_STYLES[terrain];
-	const [cols, rows] = MAP_SIZES[size];
+	const [cols, rows] = size;
+	const isWide = cols >= rows;
+	const length = isWide ? cols : rows;
 	const random = createRandom(hash(region));
 	const height = createNoise(random, cols, rows, 7);
 	const detail = createNoise(random, cols, rows, 3);
 	const woods = createNoise(random, cols, rows, 4);
 	const ground = createNoise(random, cols, rows, 5);
+	const edge = createNoise(random, cols, rows, 6);
 	const cells = Array.from({ length: rows }, () => Array.from({ length: cols }, () => "."));
 	const all = cells.flatMap((row, r) => row.map((_, c) => ({ c, r })));
 	const set = (c: number, r: number, cell: string) => {
 		if (cells[r]?.[c] !== undefined) cells[r][c] = cell;
 	};
+	const toUv = (c: number, r: number) => (isWide ? { u: (c + 0.5) / cols, v: (r + 0.5) / rows } : { u: (r + 0.5) / rows, v: (c + 0.5) / cols });
+	const toSpot = (u: number, v: number) =>
+		isWide ? { col: Math.floor(u * cols), row: Math.floor(v * rows) } : { col: Math.floor(v * cols), row: Math.floor(u * rows) };
+	const side = random() < 0.5 ? 0 : 1;
+	const blob = (u: number, v: number, cu: number, cv: number, ru: number, rv: number, c: number, r: number) =>
+		((u - cu) / ru) ** 2 + ((v - cv) / rv) ** 2 > 1 + (edge(c, r) - 0.5) * 0.9;
 
-	if (water === "coast") {
-		const isTop = random() < 0.5;
-		all.forEach(({ c, r }) => {
-			const depth = rows * (0.14 + height(c, 0) * 0.14);
-			if ((isTop ? r : rows - 1 - r) < depth) set(c, r, "~");
-		});
-	} else if (water === "river") {
-		all.forEach(({ c, r }) => {
-			const center = cols / 2 + (height(0, r) - 0.5) * cols * 0.3;
-			if (Math.abs(c - center) < 1.2 + detail(c, r) * 0.8) set(c, r, "~");
-		});
-	} else {
+	const isWater = (c: number, r: number) => {
+		const { u, v } = toUv(c, r);
+		const n = edge(c, r) - 0.5;
+		const across = side ? 1 - v : v;
+
+		if (layout === "coast") return across < 0.16 + edge(isWide ? c : 0, isWide ? 0 : r) * 0.16;
+		if (layout === "river") return Math.abs(u - 0.5 - (edge(isWide ? 0 : c, isWide ? r : 0) - 0.5) * 0.3) * length < 1.3 + detail(c, r) * 0.9;
+		if (layout === "island") return blob(u, v, 0.5, 0.5, 0.5, 0.42, c, r);
+		if (layout === "islands") return blob(u, v, 0.25, 0.5, 0.21, 0.44, c, r) && blob(u, v, 0.75, 0.5, 0.21, 0.44, c, r);
+		if (layout === "peninsula") return Math.abs(v - 0.5) > 0.27 + n * 0.12;
+		if (layout === "bay") return Math.hypot((u - 0.5) * 1.4, across) < 0.34 + n * 0.12;
+		return false;
+	};
+
+	all.forEach(({ c, r }) => isWater(c, r) && set(c, r, "~"));
+
+	if (layout === "lakes") {
 		const lake = (c: number, r: number) => height(c, r) * 0.8 + detail(c, r) * 0.2;
 		const limit = all.map(({ c, r }) => lake(c, r)).sort((a, b) => a - b)[Math.floor(all.length * 0.09)];
 		all.forEach(({ c, r }) => lake(c, r) < limit && set(c, r, "~"));
+	}
+
+	if (style.ridge) {
+		all.forEach(({ c, r }) => {
+			const { u, v } = toUv(c, r);
+			const isPass = Math.abs(v - 0.3) < 0.06 || Math.abs(v - 0.72) < 0.06;
+			if (cells[r][c] === "." && !isPass && Math.abs(u - 0.5 - (edge(c, r) - 0.5) * 0.12) * length < 1.6 + detail(c, r) * 1.6) set(c, r, "^");
+		});
 	}
 
 	const fill = (cell: string, share: number, score: (c: number, r: number) => number) => {
@@ -92,11 +114,8 @@ export const generateMap = (region: RegionType): GameMap => {
 		if (isFree) for (let r = r0; r < r0 + h; r++) for (let c = c0; c < c0 + w; c++) set(c, r, "f");
 	}
 
-	const mid = Math.floor(rows / 2) - 1;
-	const bases: Spot[] = [
-		{ col: 3, row: mid },
-		{ col: cols - 5, row: mid },
-	];
+	const inset = layout === "island" || layout === "islands" ? 0.12 : 4 / length;
+	const bases: Spot[] = [toSpot(inset, 0.5), toSpot(1 - inset, 0.5)].map((s) => ({ col: s.col - 1, row: s.row - 1 }));
 
 	bases.forEach((base) => {
 		for (let r = base.row - 6; r <= base.row + 7; r++)
@@ -112,32 +131,33 @@ export const generateMap = (region: RegionType): GameMap => {
 	};
 
 	bases.forEach((base) => {
-		addOil(base.col, base.row - 4);
-		addOil(base.col, base.row + 4);
+		if (isWide) {
+			addOil(base.col, base.row - 4);
+			addOil(base.col, base.row + 4);
+		} else {
+			addOil(base.col - 4, base.row);
+			addOil(base.col + 4, base.row);
+		}
 	});
 
-	for (let tries = 0, pairs = 0; tries < 400 && pairs < Math.round((cols * rows) / 600); tries++) {
-		const col = 11 + Math.floor(random() * (cols / 2 - 12));
-		const row = 1 + Math.floor(random() * (rows - 3));
+	for (let tries = 0, pairs = 0; tries < 600 && pairs < Math.round((cols * rows) / 600); tries++) {
+		const spot = toSpot(inset + 0.1 + random() * (0.4 - inset), 0.06 + random() * 0.88);
 
-		if (addOil(col, row)) {
-			if (addOil(cols - 2 - col, rows - 2 - row)) pairs++;
+		if (addOil(spot.col, spot.row)) {
+			if (addOil(cols - 2 - spot.col, rows - 2 - spot.row)) pairs++;
 			else oilSpots.pop();
 		}
 	}
 
 	const road: Spot[] = [];
-	const toLand = (col: number, row: number) => {
-		let r = row;
-		while (water === "coast" && cells[r]?.[col] === "~" && r !== mid) r += Math.sign(mid - r);
-		return { col, row: r };
+	const toLand = (u: number, v: number) => {
+		let vv = v;
+		while (cells[toSpot(u, vv).row]?.[toSpot(u, vv).col] === "~" && Math.abs(vv - 0.5) > 0.02) vv += Math.sign(0.5 - vv) * 0.02;
+		return toSpot(u, vv);
 	};
-	const waypoints = [
-		{ col: bases[0].col + 4, row: bases[0].row + 2 },
-		toLand(Math.round(cols * 0.35), Math.round(rows * (0.2 + random() * 0.6))),
-		toLand(Math.round(cols * 0.65), Math.round(rows * (0.2 + random() * 0.6))),
-		{ col: bases[1].col - 2, row: bases[1].row + 2 },
-	];
+	const start = toSpot(inset + 3 / length, 0.5);
+	const end = toSpot(1 - inset - 3 / length, 0.5);
+	const waypoints = [start, toLand(0.35, 0.25 + random() * 0.5), toLand(0.65, 0.25 + random() * 0.5), end];
 	let c = waypoints[0].col;
 	let r = waypoints[0].row;
 
@@ -145,8 +165,8 @@ export const generateMap = (region: RegionType): GameMap => {
 		while (c !== tc || r !== tr) {
 			road.push({ col: c, row: r });
 			const k = random();
-			const dc = c !== tc && (r === tr || k < 0.75) ? Math.sign(tc - c) : 0;
-			const dr = r !== tr && (c === tc || k > 0.35) ? Math.sign(tr - r) : 0;
+			const dc = c !== tc && (r === tr || k < 0.7) ? Math.sign(tc - c) : 0;
+			const dr = r !== tr && (c === tc || k > 0.3) ? Math.sign(tr - r) : 0;
 
 			if (dc && dr) road.push({ col: c + dc, row: r });
 			c += dc;

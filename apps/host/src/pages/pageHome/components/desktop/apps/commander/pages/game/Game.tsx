@@ -95,7 +95,7 @@ const COLORS = ["#3da5ff", "#ff4d4d"];
 const HUMAN = 0;
 const ENEMY = 1;
 const TAP_DISTANCE = 8;
-const MINIMAP_WIDTH = 168;
+const MINIMAP_SIZE = 168;
 const TERRAIN_SPEED: Record<string, number> = { "=": 1.3, b: 1.3, T: 0.6, f: 0.85 };
 const SHOT_SPEED = { bullet: 900, shell: 520, missile: 420, bomb: 0, torpedo: 220 };
 const DIRECTION_ROLES = 8;
@@ -128,6 +128,7 @@ export class Game {
 	private rows: number;
 	private worldWidth: number;
 	private worldHeight: number;
+	private minimapWidth: number;
 	private minimapHeight: number;
 	private terrain: HTMLCanvasElement | null = null;
 	private minimap: HTMLCanvasElement | null = null;
@@ -166,7 +167,8 @@ export class Game {
 		this.rows = this.map.rows;
 		this.worldWidth = this.cols * CELL;
 		this.worldHeight = this.rows * CELL;
-		this.minimapHeight = (MINIMAP_WIDTH * this.rows) / this.cols;
+		this.minimapWidth = (MINIMAP_SIZE * this.cols) / Math.max(this.cols, this.rows);
+		this.minimapHeight = (MINIMAP_SIZE * this.rows) / Math.max(this.cols, this.rows);
 		this.occupied = new Int32Array(this.cols * this.rows);
 		this.images = loadImages(era, nations, TERRAIN_STYLES[REGIONS[region].terrain].biome);
 		this.fogCanvas.width = this.cols;
@@ -203,7 +205,8 @@ export class Game {
 		this.initBases();
 		this.resize();
 		this.setZoom(Math.min(1.2, Math.max(0.7, Math.min(this.viewWidth, this.viewHeight) / 420)));
-		this.centerOn(cellCenter(this.map.bases[HUMAN].col + 4), cellCenter(this.map.bases[HUMAN].row));
+		const toward = this.towardEnemy(HUMAN);
+		this.centerOn(cellCenter(this.map.bases[HUMAN].col + 1 + toward.x * 3), cellCenter(this.map.bases[HUMAN].row + 1 + toward.y * 3));
 		this.initInput();
 
 		this.resizeObserver = new ResizeObserver(() => this.resize());
@@ -226,15 +229,22 @@ export class Game {
 		this.map.bases.forEach((base, player) => {
 			this.addBuilding(player, "headquarters", base.col, base.row, 1);
 
-			const dir = player === HUMAN ? 1 : -1;
-			const x = cellCenter(base.col + 1 + dir * 3);
-			const y = cellCenter(base.row + 1);
+			const toward = this.towardEnemy(player);
+			const x = cellCenter(base.col + 1 + toward.x * 3);
+			const y = cellCenter(base.row + 1 + toward.y * 3);
 
-			this.addUnit(player, "rifleman", x, y - CELL);
+			this.addUnit(player, "rifleman", x - toward.y * CELL, y - toward.x * CELL);
 			this.addUnit(player, "rifleman", x, y);
-			this.addUnit(player, "rifleman", x, y + CELL);
-			this.addUnit(player, "scout", x + dir * CELL, y);
+			this.addUnit(player, "rifleman", x + toward.y * CELL, y + toward.x * CELL);
+			this.addUnit(player, "scout", x + toward.x * CELL, y + toward.y * CELL);
 		});
+	}
+
+	private towardEnemy(player: number) {
+		const base = this.map.bases[player];
+		const enemy = this.map.bases[1 - player];
+		const isWide = Math.abs(enemy.col - base.col) >= Math.abs(enemy.row - base.row);
+		return isWide ? { x: Math.sign(enemy.col - base.col), y: 0 } : { x: 0, y: Math.sign(enemy.row - base.row) };
 	}
 
 	private nameOf(player: number, role: RoleType) {
@@ -639,7 +649,7 @@ export class Game {
 	}
 
 	private isInMinimap(x: number, y: number) {
-		return x >= 8 && x <= 8 + MINIMAP_WIDTH && y >= 8 && y <= 8 + this.minimapHeight;
+		return x >= 8 && x <= 8 + this.minimapWidth && y >= 8 && y <= 8 + this.minimapHeight;
 	}
 
 	private initInput() {
@@ -758,7 +768,7 @@ export class Game {
 	}
 
 	private minimapJump(x: number, y: number) {
-		this.centerOn(((x - 8) / MINIMAP_WIDTH) * this.worldWidth, ((y - 8) / this.minimapHeight) * this.worldHeight);
+		this.centerOn(((x - 8) / this.minimapWidth) * this.worldWidth, ((y - 8) / this.minimapHeight) * this.worldHeight);
 	}
 
 	private boxSelect(sx: number, sy: number, ex: number, ey: number) {
@@ -1468,7 +1478,7 @@ export class Game {
 		}
 
 		this.terrain = renderTerrain(this.map, ground, props);
-		this.minimap = renderMinimap(this.terrain, MINIMAP_WIDTH, this.minimapHeight);
+		this.minimap = renderMinimap(this.terrain, this.minimapWidth, this.minimapHeight);
 	}
 
 	private drawOilSpots(ctx: CanvasRenderingContext2D) {
@@ -1793,14 +1803,14 @@ export class Game {
 	private drawMinimap(ctx: CanvasRenderingContext2D) {
 		const x = 8;
 		const y = 8;
-		const sx = MINIMAP_WIDTH / this.worldWidth;
+		const sx = this.minimapWidth / this.worldWidth;
 		const sy = this.minimapHeight / this.worldHeight;
 
 		ctx.save();
 		ctx.fillStyle = "#000000aa";
-		ctx.fillRect(x - 3, y - 3, MINIMAP_WIDTH + 6, this.minimapHeight + 6);
+		ctx.fillRect(x - 3, y - 3, this.minimapWidth + 6, this.minimapHeight + 6);
 		if (this.minimap) {
-			ctx.drawImage(this.minimap, x, y, MINIMAP_WIDTH, this.minimapHeight);
+			ctx.drawImage(this.minimap, x, y, this.minimapWidth, this.minimapHeight);
 		}
 
 		this.buildings.forEach((b) => {
@@ -1818,7 +1828,7 @@ export class Game {
 		});
 
 		ctx.imageSmoothingEnabled = true;
-		ctx.drawImage(this.fogCanvas, x, y, MINIMAP_WIDTH, this.minimapHeight);
+		ctx.drawImage(this.fogCanvas, x, y, this.minimapWidth, this.minimapHeight);
 
 		ctx.strokeStyle = "#ffffff";
 		ctx.lineWidth = 1;

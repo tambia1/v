@@ -26,9 +26,7 @@ export type RegionType =
 	| "japan"
 	| "oceania";
 
-export type MapSizeType = "small" | "medium" | "large";
-
-export type WaterType = "coast" | "river" | "lakes";
+export type LayoutType = "coast" | "river" | "lakes" | "island" | "islands" | "peninsula" | "bay";
 
 export type BiomeType = "temperate" | "snow" | "jungle" | "desert";
 
@@ -48,8 +46,8 @@ export type Region = {
 	x: number;
 	y: number;
 	terrain: TerrainType;
-	size: MapSizeType;
-	water: WaterType;
+	size: [number, number];
+	layout: LayoutType;
 	army: NationType;
 	neighbors: RegionType[];
 };
