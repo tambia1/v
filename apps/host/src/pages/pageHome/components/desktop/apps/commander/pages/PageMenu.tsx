@@ -11,7 +11,7 @@ import * as S from "./PageMenu.styles";
 
 export const PageMenu = () => {
 	const navigator = useNavigator();
-	const [pageIndex, setPageIndex] = useState(0);
+	const [pageIndex, setPageIndex] = useState(1);
 
 	const handleOnClickStart = () => {
 		navigator.pushPage(
@@ -27,7 +27,7 @@ export const PageMenu = () => {
 				<S.Bg />
 				<S.PageContainer>
 					<S.PagingContainer>
-						<Pager onMouseUp={(pageIndex) => setPageIndex(pageIndex)}>
+						<Pager initialPageIndex={1} onMouseUp={setPageIndex}>
 							<S.PagingItem1 />
 							<S.PagingItem2 />
 							<S.PagingItem3 />
