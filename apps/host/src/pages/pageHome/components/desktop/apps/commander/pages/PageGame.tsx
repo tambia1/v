@@ -143,6 +143,7 @@ export const PageGame = ({ era, nations, terrain, onWin }: Props) => {
 										<T>{lang.commander.buildings[build.type]}</T>
 									</S.ItemName>
 									<S.Cost>${build.cost}</S.Cost>
+									{hud.construction?.type === build.type && <S.Progress $value={hud.construction.progress} />}
 								</S.Item>
 							))}
 

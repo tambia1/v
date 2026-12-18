@@ -653,8 +653,8 @@ export class Game {
 				}
 
 				if (this.drag === "none" && distance(pointer.sx, pointer.sy, p.x, p.y) > TAP_DISTANCE) {
-					const isMouseSelect = pointer.type === "mouse" && pointer.button === 0;
-					this.drag = isMouseSelect && !this.placing && !this.isInMinimap(pointer.sx, pointer.sy) ? "box" : "pan";
+					const isSelect = pointer.type !== "mouse" || pointer.button === 0;
+					this.drag = isSelect && !this.placing && !this.isInMinimap(pointer.sx, pointer.sy) ? "box" : "pan";
 				}
 
 				if (this.drag === "pan") {
