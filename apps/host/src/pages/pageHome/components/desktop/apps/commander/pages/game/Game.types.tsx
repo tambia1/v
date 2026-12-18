@@ -125,7 +125,6 @@ export type HudState = {
 	construction: { type: BuildingType; progress: number } | null;
 	placing: BuildingType | null;
 	selection: HudSelection;
-	isBoxMode: boolean;
 	result: "win" | "lose" | null;
 	unitsCount: number;
 	enemyBuildings: number;
