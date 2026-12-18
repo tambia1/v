@@ -187,6 +187,7 @@ export type Home = {
 		income: string;
 		time: string;
 		sell: string;
+		box: string;
 		cancel: string;
 		place: string;
 		constructing: string;

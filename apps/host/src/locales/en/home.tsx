@@ -187,6 +187,7 @@ export const translation: Home = {
 		income: "+{{income}}/s",
 		time: "{{minutes}}:{{seconds}}",
 		sell: "Sell",
+		box: "Box select",
 		cancel: "Cancel",
 		place: "Tap the map to place {{name}}",
 		constructing: "Building {{name}}",

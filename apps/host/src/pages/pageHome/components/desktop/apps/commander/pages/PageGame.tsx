@@ -28,6 +28,8 @@ const TAB_ROLES: Record<Exclude<Tab, "build">, RoleType[]> = {
 	navy: ["destroyer", "submarine"],
 };
 
+const isTouchScreen = "ontouchstart" in window || navigator.maxTouchPoints > 0;
+
 export const PageGame = ({ era, nations, terrain, onWin }: Props) => {
 	const { t } = useTranslation();
 	const navigator = useNavigator();
@@ -115,6 +117,11 @@ export const PageGame = ({ era, nations, terrain, onWin }: Props) => {
 							{selection?.kind === "building" && !selection.isEnemy && selection.type !== "headquarters" && (
 								<S.Action onClick={() => refGame.current?.sellSelected()}>
 									<T>{lang.commander.sell}</T>
+								</S.Action>
+							)}
+							{isTouchScreen && (
+								<S.Action $isActive={hud.isBoxMode} onClick={() => refGame.current?.setBoxMode(!hud.isBoxMode)}>
+									<T>{lang.commander.box}</T>
 								</S.Action>
 							)}
 						</S.Actions>
