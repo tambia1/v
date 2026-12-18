@@ -1140,16 +1140,6 @@ export class Game {
 			u.y += ((ty - u.y) / d) * step;
 			u.moving = 0;
 
-			if (this.isAnimatedVehicle(u) && Math.floor((u.walk + step) / 34) > Math.floor(u.walk / 34)) {
-				this.effects.push({
-					x: u.x - Math.cos(u.heading) * u.stats.size * 0.45,
-					y: u.y - Math.sin(u.heading) * u.stats.size * 0.3 + u.stats.size * 0.2,
-					t: 0,
-					kind: "small",
-					size: 18,
-				});
-			}
-
 			u.walk += step;
 
 			if (Math.abs(tx - u.x) > 1) {
@@ -1629,8 +1619,7 @@ export class Game {
 			ctx.drawImage(animations, frame * ARMY_FRAME, (index * 5 + column) * ARMY_FRAME, ARMY_FRAME, ARMY_FRAME, -size / 2, -size / 2, size, size);
 		} else if (directions && index < DIRECTION_ROLES) {
 			const recoil = Math.max(0, 1 - u.fireTime / 0.15) * 5;
-			const bob = u.moving < 0.15 ? Math.sin(u.walk * 0.6) * 1.2 : 0;
-			ctx.translate(-Math.cos(u.heading) * recoil, -Math.sin(u.heading) * recoil * 0.6 + bob);
+			ctx.translate(-Math.cos(u.heading) * recoil, -Math.sin(u.heading) * recoil * 0.6);
 			ctx.save();
 			ctx.scale(flip, 1);
 			ctx.drawImage(directions, column * ARMY_FRAME, index * ARMY_FRAME, ARMY_FRAME, ARMY_FRAME, -size / 2, -size / 2, size, size);
