@@ -1483,6 +1483,8 @@ export class Game {
 	}
 
 	private drawOilSpots(ctx: CanvasRenderingContext2D) {
+		const size = CELL * 0.65;
+
 		this.map.oilSpots.forEach((s) => {
 			if (this.buildings.some((b) => b.col === s.col && b.row === s.row)) {
 				return;
@@ -1497,7 +1499,7 @@ export class Game {
 			};
 			const points = Array.from({ length: 14 }, (_, i) => {
 				const angle = (i / 14) * Math.PI * 2;
-				const radius = CELL * (0.5 + random() * 0.32);
+				const radius = size * (0.5 + random() * 0.32);
 				return { x: x + Math.cos(angle) * radius * 1.2, y: y + Math.sin(angle) * radius * 0.85 };
 			});
 
@@ -1513,19 +1515,19 @@ export class Game {
 
 			for (let i = 0; i < 4; i++) {
 				const angle = random() * Math.PI * 2;
-				const spread = CELL * (0.95 + random() * 0.3);
+				const spread = size * (0.95 + random() * 0.3);
 				ctx.beginPath();
-				ctx.arc(x + Math.cos(angle) * spread * 1.2, y + Math.sin(angle) * spread * 0.85, 2 + random() * 4, 0, Math.PI * 2);
+				ctx.arc(x + Math.cos(angle) * spread * 1.2, y + Math.sin(angle) * spread * 0.85, 1.5 + random() * 2.5, 0, Math.PI * 2);
 				ctx.fill();
 			}
 
-			const shine = ctx.createRadialGradient(x - CELL * 0.2, y - CELL * 0.18, 1, x - CELL * 0.2, y - CELL * 0.18, CELL * 0.35);
+			const shine = ctx.createRadialGradient(x - size * 0.2, y - size * 0.18, 1, x - size * 0.2, y - size * 0.18, size * 0.35);
 			shine.addColorStop(0, "#ffffff40");
 			shine.addColorStop(0.5, "#7a6aa022");
 			shine.addColorStop(1, "#ffffff00");
 			ctx.fillStyle = shine;
 			ctx.beginPath();
-			ctx.ellipse(x - CELL * 0.2, y - CELL * 0.18, CELL * 0.35, CELL * 0.18, -0.3, 0, Math.PI * 2);
+			ctx.ellipse(x - size * 0.2, y - size * 0.18, size * 0.35, size * 0.18, -0.3, 0, Math.PI * 2);
 			ctx.fill();
 			ctx.restore();
 		});
