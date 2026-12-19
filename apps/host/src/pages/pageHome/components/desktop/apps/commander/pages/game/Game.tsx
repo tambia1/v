@@ -1,7 +1,7 @@
 import { GameEngine } from "@src/utils/GameEngine";
 
 import { Ai } from "./Ai";
-import { ARMY_FRAME, BUILDING_FRAME, type Images, loadImages } from "./Assets";
+import { ARMY_FRAME, BUILDING_FRAME, BUILDING_FRAMES, FLAG_FRAME, type Images, loadImages } from "./Assets";
 import {
 	BUILD_RADIUS,
 	BUILDING_STATS,
@@ -9,6 +9,7 @@ import {
 	CELL,
 	ERA_MODS,
 	MAX_QUEUE,
+	NATIONS,
 	REGIONS,
 	ROLE_STATS,
 	ROLES,
@@ -1482,6 +1483,8 @@ export class Game {
 	}
 
 	private drawOilSpots(ctx: CanvasRenderingContext2D) {
+		const size = CELL * 0.65;
+
 		this.map.oilSpots.forEach((s) => {
 			if (this.buildings.some((b) => b.col === s.col && b.row === s.row)) {
 				return;
@@ -1496,7 +1499,7 @@ export class Game {
 			};
 			const points = Array.from({ length: 14 }, (_, i) => {
 				const angle = (i / 14) * Math.PI * 2;
-				const radius = CELL * (0.5 + random() * 0.32);
+				const radius = size * (0.5 + random() * 0.32);
 				return { x: x + Math.cos(angle) * radius * 1.2, y: y + Math.sin(angle) * radius * 0.85 };
 			});
 
@@ -1512,19 +1515,19 @@ export class Game {
 
 			for (let i = 0; i < 4; i++) {
 				const angle = random() * Math.PI * 2;
-				const spread = CELL * (0.95 + random() * 0.3);
+				const spread = size * (0.95 + random() * 0.3);
 				ctx.beginPath();
-				ctx.arc(x + Math.cos(angle) * spread * 1.2, y + Math.sin(angle) * spread * 0.85, 2 + random() * 4, 0, Math.PI * 2);
+				ctx.arc(x + Math.cos(angle) * spread * 1.2, y + Math.sin(angle) * spread * 0.85, 1.5 + random() * 2.5, 0, Math.PI * 2);
 				ctx.fill();
 			}
 
-			const shine = ctx.createRadialGradient(x - CELL * 0.2, y - CELL * 0.18, 1, x - CELL * 0.2, y - CELL * 0.18, CELL * 0.35);
+			const shine = ctx.createRadialGradient(x - size * 0.2, y - size * 0.18, 1, x - size * 0.2, y - size * 0.18, size * 0.35);
 			shine.addColorStop(0, "#ffffff40");
 			shine.addColorStop(0.5, "#7a6aa022");
 			shine.addColorStop(1, "#ffffff00");
 			ctx.fillStyle = shine;
 			ctx.beginPath();
-			ctx.ellipse(x - CELL * 0.2, y - CELL * 0.18, CELL * 0.35, CELL * 0.18, -0.3, 0, Math.PI * 2);
+			ctx.ellipse(x - size * 0.2, y - size * 0.18, size * 0.35, size * 0.18, -0.3, 0, Math.PI * 2);
 			ctx.fill();
 			ctx.restore();
 		});
@@ -1570,7 +1573,29 @@ export class Game {
 		ctx.stroke();
 
 		ctx.globalAlpha = b.progress < 1 ? 0.35 + b.progress * 0.5 : 1;
-		ctx.drawImage(this.images.buildings, index * BUILDING_FRAME, 0, BUILDING_FRAME, BUILDING_FRAME, x, y, size, size);
+
+		if (this.images.buildingAnimations) {
+			const frame = b.progress < 1 ? 0 : Math.floor(this.time * 8 + b.id * 5) % BUILDING_FRAMES;
+			ctx.drawImage(this.images.buildingAnimations, frame * BUILDING_FRAME, index * BUILDING_FRAME, BUILDING_FRAME, BUILDING_FRAME, x, y, size, size);
+
+			if (this.images.flags && b.type === "headquarters") {
+				const row = NATIONS.indexOf(this.players[b.player].nation);
+				ctx.drawImage(
+					this.images.flags,
+					frame * FLAG_FRAME,
+					row * FLAG_FRAME,
+					FLAG_FRAME,
+					FLAG_FRAME,
+					x + size * 0.65,
+					y + size * 0.1375,
+					size * 0.15,
+					size * 0.15,
+				);
+			}
+		} else {
+			ctx.drawImage(this.images.buildings, index * BUILDING_FRAME, 0, BUILDING_FRAME, BUILDING_FRAME, x, y, size, size);
+		}
+
 		ctx.globalAlpha = 1;
 
 		if (b.progress < 1) {

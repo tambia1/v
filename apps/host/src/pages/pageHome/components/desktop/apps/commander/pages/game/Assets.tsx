@@ -6,6 +6,7 @@ import type { BiomeType, EraType, NationType } from "./Game.types";
 
 const armies = import.meta.glob<string>("../../assets/armies/*.webp", { eager: true, import: "default" });
 const buildings = import.meta.glob<string>("../../assets/buildings/*.webp", { eager: true, import: "default" });
+const buildingAnimations = import.meta.glob<string>("../../assets/buildingAnimations/*.webp", { eager: true, import: "default" });
 const tiles = import.meta.glob<string>("../../assets/tiles/*.webp", { eager: true, import: "default" });
 const directions = import.meta.glob<string>("../../assets/directions/*.webp", { eager: true, import: "default" });
 const animations = import.meta.glob<string>("../../assets/animations/*.webp", { eager: true, import: "default" });
@@ -13,6 +14,7 @@ const animations = import.meta.glob<string>("../../assets/animations/*.webp", { 
 export const ALL_IMAGES = [
 	...Object.values(armies),
 	...Object.values(buildings),
+	...Object.values(buildingAnimations),
 	...Object.values(tiles),
 	...Object.values(directions),
 	...Object.values(animations),
@@ -22,12 +24,18 @@ export const ALL_IMAGES = [
 
 export const ARMY_FRAME = 96;
 export const BUILDING_FRAME = 160;
+export const BUILDING_FRAMES = 16;
+export const FLAG_FRAME = 72;
 
 export const getArmyUrl = (era: EraType, nation: NationType) => armies[`../../assets/armies/${era}-${nation}.webp`];
 
 export const getBuildingsUrl = (era: EraType) => buildings[`../../assets/buildings/${era}.webp`];
 
+const getOptionalImage = (url: string | undefined) => (url ? UtilsImage.getImage(url) : null);
+
 export const loadImages = (era: EraType, nations: NationType[], biome: BiomeType) => ({
+	buildingAnimations: getOptionalImage(buildingAnimations[`../../assets/buildingAnimations/${era}.webp`]),
+	flags: getOptionalImage(buildingAnimations[`../../assets/buildingAnimations/${era}-flags.webp`]),
 	ground: UtilsImage.getImage(tiles[`../../assets/tiles/${biome}-ground.webp`]),
 	props: UtilsImage.getImage(tiles[`../../assets/tiles/${biome}-props.webp`]),
 	buildings: UtilsImage.getImage(getBuildingsUrl(era)),
