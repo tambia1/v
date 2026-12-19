@@ -127,7 +127,7 @@ const placeProps = (map: GameMap) => {
 						index: pick(PROPS.trees),
 						x: (c + 0.15 + random() * 0.7) * CELL,
 						y: (r + 0.25 + random() * 0.7) * CELL,
-						size: CELL * (1.2 + random() * 0.5),
+						size: CELL * (1.7 + random() * 0.6),
 					});
 				}
 			} else if (cell === "^" && !taken.has(r * map.cols + c)) {
@@ -135,19 +135,20 @@ const placeProps = (map: GameMap) => {
 
 				if (isBlock) {
 					[0, 1].forEach((dr) => [0, 1].forEach((dc) => taken.add((r + dr) * map.cols + c + dc)));
-					props.push({ index: pick(PROPS.hills), x: (c + 1 + (random() - 0.5) * 0.3) * CELL, y: (r + 2.05) * CELL, size: CELL * (2.5 + random() * 0.4) });
+					props.push({ index: pick(PROPS.hills), x: (c + 1 + (random() - 0.5) * 0.3) * CELL, y: (r + 2.05) * CELL, size: CELL * (3 + random() * 0.4) });
 				} else {
-					props.push({ index: pick(PROPS.hills), x: (c + 0.5) * CELL, y: (r + 1.05) * CELL, size: CELL * (1.4 + random() * 0.3) });
+					props.push({ index: pick(PROPS.hills), x: (c + 0.5) * CELL, y: (r + 1.05) * CELL, size: CELL * (1.8 + random() * 0.3) });
 				}
 			} else if ((cell === "." || cell === ",") && !isKept(c, r)) {
 				const roll = random();
 
 				if (roll < 0.04) {
+					const isBush = random() < 0.5;
 					props.push({
-						index: pick(random() < 0.5 ? PROPS.bushes : PROPS.trees),
+						index: pick(isBush ? PROPS.bushes : PROPS.trees),
 						x: (c + 0.5) * CELL,
 						y: (r + 0.85) * CELL,
-						size: CELL * (0.9 + random() * 0.5),
+						size: CELL * ((isBush ? 0.8 : 1.6) + random() * 0.5),
 					});
 				} else if (roll < 0.055) {
 					props.push({ index: pick(PROPS.boulders), x: (c + 0.5) * CELL, y: (r + 0.85) * CELL, size: CELL * 0.9 });
