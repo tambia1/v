@@ -3,7 +3,7 @@ import type { BiomeType, BuildingStats, BuildingType, EraType, NationType, Regio
 export const CELL = 48;
 export const BUILD_RADIUS = 8;
 export const START_MONEY = 1500;
-export const MAX_QUEUE = 5;
+export const MAX_QUEUE = 10;
 
 export const ERAS: EraType[] = ["ww1", "ww2", "ww3"];
 
