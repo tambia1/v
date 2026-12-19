@@ -1,7 +1,7 @@
 import { GameEngine } from "@src/utils/GameEngine";
 
 import { Ai } from "./Ai";
-import { ARMY_FRAME, BUILDING_FRAME, BUILDING_FRAMES, type Images, loadImages } from "./Assets";
+import { ARMY_FRAME, BUILDING_FRAME, BUILDING_FRAMES, FLAG_FRAME, type Images, loadImages } from "./Assets";
 import {
 	BUILD_RADIUS,
 	BUILDING_STATS,
@@ -9,6 +9,7 @@ import {
 	CELL,
 	ERA_MODS,
 	MAX_QUEUE,
+	NATIONS,
 	REGIONS,
 	ROLE_STATS,
 	ROLES,
@@ -1574,6 +1575,21 @@ export class Game {
 		if (this.images.buildingAnimations) {
 			const frame = b.progress < 1 ? 0 : Math.floor(this.time * 8 + b.id * 5) % BUILDING_FRAMES;
 			ctx.drawImage(this.images.buildingAnimations, frame * BUILDING_FRAME, index * BUILDING_FRAME, BUILDING_FRAME, BUILDING_FRAME, x, y, size, size);
+
+			if (this.images.flags && b.type === "headquarters") {
+				const row = NATIONS.indexOf(this.players[b.player].nation);
+				ctx.drawImage(
+					this.images.flags,
+					frame * FLAG_FRAME,
+					row * FLAG_FRAME,
+					FLAG_FRAME,
+					FLAG_FRAME,
+					x + size * 0.65,
+					y + size * 0.1375,
+					size * 0.15,
+					size * 0.15,
+				);
+			}
 		} else {
 			ctx.drawImage(this.images.buildings, index * BUILDING_FRAME, 0, BUILDING_FRAME, BUILDING_FRAME, x, y, size, size);
 		}

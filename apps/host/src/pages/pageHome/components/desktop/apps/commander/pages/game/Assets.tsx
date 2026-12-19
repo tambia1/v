@@ -25,6 +25,7 @@ export const ALL_IMAGES = [
 export const ARMY_FRAME = 96;
 export const BUILDING_FRAME = 160;
 export const BUILDING_FRAMES = 16;
+export const FLAG_FRAME = 72;
 
 export const getArmyUrl = (era: EraType, nation: NationType) => armies[`../../assets/armies/${era}-${nation}.webp`];
 
@@ -34,6 +35,7 @@ const getOptionalImage = (url: string | undefined) => (url ? UtilsImage.getImage
 
 export const loadImages = (era: EraType, nations: NationType[], biome: BiomeType) => ({
 	buildingAnimations: getOptionalImage(buildingAnimations[`../../assets/buildingAnimations/${era}.webp`]),
+	flags: getOptionalImage(buildingAnimations[`../../assets/buildingAnimations/${era}-flags.webp`]),
 	ground: UtilsImage.getImage(tiles[`../../assets/tiles/${biome}-ground.webp`]),
 	props: UtilsImage.getImage(tiles[`../../assets/tiles/${biome}-props.webp`]),
 	buildings: UtilsImage.getImage(getBuildingsUrl(era)),
