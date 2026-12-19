@@ -1,7 +1,7 @@
 import { GameEngine } from "@src/utils/GameEngine";
 
 import { Ai } from "./Ai";
-import { ARMY_FRAME, BUILDING_FRAME, type Images, loadImages } from "./Assets";
+import { ARMY_FRAME, BUILDING_FRAME, BUILDING_FRAMES, type Images, loadImages } from "./Assets";
 import {
 	BUILD_RADIUS,
 	BUILDING_STATS,
@@ -1570,7 +1570,14 @@ export class Game {
 		ctx.stroke();
 
 		ctx.globalAlpha = b.progress < 1 ? 0.35 + b.progress * 0.5 : 1;
-		ctx.drawImage(this.images.buildings, index * BUILDING_FRAME, 0, BUILDING_FRAME, BUILDING_FRAME, x, y, size, size);
+
+		if (this.images.buildingAnimations) {
+			const frame = b.progress < 1 ? 0 : Math.floor(this.time * 8 + b.id * 5) % BUILDING_FRAMES;
+			ctx.drawImage(this.images.buildingAnimations, frame * BUILDING_FRAME, index * BUILDING_FRAME, BUILDING_FRAME, BUILDING_FRAME, x, y, size, size);
+		} else {
+			ctx.drawImage(this.images.buildings, index * BUILDING_FRAME, 0, BUILDING_FRAME, BUILDING_FRAME, x, y, size, size);
+		}
+
 		ctx.globalAlpha = 1;
 
 		if (b.progress < 1) {
