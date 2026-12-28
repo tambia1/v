@@ -52,9 +52,9 @@ export const SmileClock = () => {
 
 			setIsLoading(false);
 			startScan();
-			playAlarm();
 		};
 
+		playAlarm();
 		loadModels();
 
 		return () => {
