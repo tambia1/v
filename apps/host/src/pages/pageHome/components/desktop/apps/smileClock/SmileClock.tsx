@@ -46,6 +46,10 @@ export const SmileClock = () => {
 				),
 			]);
 
+			if (!videoRef.current) {
+				return;
+			}
+
 			setIsLoading(false);
 			startScan();
 			playAlarm();
@@ -56,6 +60,7 @@ export const SmileClock = () => {
 		return () => {
 			streamRef.current?.getTracks().forEach((track) => track.stop());
 			streamRef.current = null;
+			stopAlarm();
 		};
 	}, []);
 
