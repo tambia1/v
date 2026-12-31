@@ -125,8 +125,7 @@ export const Bar = styled.div`
 	flex-shrink: 0;
 	display: flex;
 	align-items: center;
-	flex-wrap: wrap;
-	gap: ${(props) => props.theme.size.size50};
+	gap: ${(props) => props.theme.size.size100};
 	padding: ${(props) => props.theme.size.size50} ${(props) => props.theme.size.size100};
 	padding-bottom: calc(${(props) => props.theme.size.size50} + env(safe-area-inset-bottom));
 	border-top: 2px solid ${themeGame.ui.border};
@@ -135,13 +134,26 @@ export const Bar = styled.div`
 
 export const BarText = styled.div`
 	flex: 1;
-	min-width: 16rem;
+	min-width: 0;
+	min-height: 4.4rem;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
 	color: ${themeGame.ui.text};
 `;
 
+export const BarTitle = styled.div`
+	font-size: 1.8rem;
+`;
+
+export const BarDetails = styled.div`
+	color: ${themeGame.ui.textDim};
+`;
+
 export const Button = styled.button<{ $isSecondary?: boolean }>`
+	flex-shrink: 0;
 	min-width: 12rem;
-	min-height: 3.6rem;
+	min-height: 4.4rem;
 	padding: ${(props) => props.theme.size.size50} ${(props) => props.theme.size.size100};
 	border: 2px solid ${themeGame.button.active.frame};
 	border-radius: ${(props) => props.theme.size.size50};

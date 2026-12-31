@@ -40,7 +40,7 @@ export const PageCampaign = ({ era }: Props) => {
 		if (!campaign) {
 			setHome(region);
 		} else {
-			setTarget(region);
+			setTarget(region === target ? null : region);
 		}
 	};
 
@@ -109,34 +109,44 @@ export const PageCampaign = ({ era }: Props) => {
 
 			<S.Bar>
 				<S.BarText>
-					{!campaign
-						? t(lang.commander.chooseHome)
-						: isWorldConquered
-							? t(lang.commander.worldConquered)
-							: target && owned.includes(target)
-								? `${t(lang.commander.nations[campaign.army])} · ${t(lang.commander.yours)}`
-								: target
-									? `${t(lang.commander.regions[target])} · ${t(lang.commander.terrains[REGIONS[target].terrain])} · ${t(lang.commander.nations[REGIONS[target].army])}${isAttackable(target) ? "" : ` · ${t(lang.commander.notNeighbor)}`}`
-									: t(lang.commander.conquered, { count: owned.length, total: REGION_LIST.length })}
+					{campaign && target ? (
+						<>
+							<S.BarTitle>
+								<T>{owned.includes(target) ? lang.commander.nations[campaign.army] : lang.commander.regions[target]}</T>
+							</S.BarTitle>
+							<S.BarDetails>
+								{owned.includes(target)
+									? t(lang.commander.yours)
+									: isAttackable(target)
+										? `${t(lang.commander.terrains[REGIONS[target].terrain])} · ${t(lang.commander.nations[REGIONS[target].army])}`
+										: t(lang.commander.notNeighbor)}
+							</S.BarDetails>
+						</>
+					) : !campaign ? (
+						t(lang.commander.chooseHome)
+					) : isWorldConquered ? (
+						t(lang.commander.worldConquered)
+					) : (
+						t(lang.commander.conquered, { count: owned.length, total: REGION_LIST.length })
+					)}
 				</S.BarText>
 
-				{campaign && target && isAttackable(target) && (
-					<S.Button onClick={handleOnClickAttack}>
-						<T>{lang.commander.attack}</T>
-					</S.Button>
-				)}
-
-				{campaign && (
-					<S.Button
-						$isSecondary
-						onClick={() => {
-							reset(era);
-							setTarget(null);
-						}}
-					>
-						<T>{lang.commander.newCampaign}</T>
-					</S.Button>
-				)}
+				{campaign &&
+					(target && isAttackable(target) ? (
+						<S.Button onClick={handleOnClickAttack}>
+							<T>{lang.commander.attack}</T>
+						</S.Button>
+					) : (
+						<S.Button
+							$isSecondary
+							onClick={() => {
+								reset(era);
+								setTarget(null);
+							}}
+						>
+							<T>{lang.commander.newCampaign}</T>
+						</S.Button>
+					))}
 			</S.Bar>
 		</S.PageCampaign>
 	);
